@@ -352,6 +352,15 @@
     <div class="bar" id="bar" aria-hidden="true"><i id="barfill"></i></div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
     <p class="tip" id="tip">Tip: save it to your phone or computer so you have it forever. This page works for a limited time only.</p>
+    <div class="share" id="share">
+     <h2>Share it</h2>
+     <button type="button" class="btn btn-gold" id="shareBtn">Share video</button>
+     <p class="share-apps">Instagram, Facebook, TikTok, WhatsApp</p>
+     <div class="caption"><span id="capText">Guess who’s on the nice list this year?</span><button type="button" class="cap-copy" id="capCopy">Copy</button></div>
+     <div class="share-status" id="shareStatus" role="status" aria-live="polite"></div>
+     <div class="qr" id="qr"><img id="qrImg" alt="QR code to open this page on your phone" width="200" height="200"><p>Scan with your phone to share your video.</p></div>
+     <p class="share-note" id="shareNote">The video includes their details, so share it with people you’d like to see it. Posting to TikTok or Instagram? Turn on the AI-generated label when you post.</p>
+    </div>
    </div>
   </div>
 
@@ -390,6 +399,7 @@
   var $=function(id){return document.getElementById(id);};
   function parse(h){
     h=String(h||'').replace(/^#/,'');
+    if(/~share$/.test(h)){window.__smShare=true;h=h.replace(/~share$/,'');}
     if(!h) return null;
     try{
       h=h.replace(/-/g,'+').replace(/_/g,'/');
@@ -476,6 +486,44 @@
     }).catch(function(){
       setBusy(false);fallback();
     });
+  });
+  var CAP='Guess who’s on the nice list this year?';
+  var shareBtn=$('shareBtn'),capCopy=$('capCopy'),shareNote=$('shareNote'),qr=$('qr'),shareStatus=$('shareStatus');
+  var isPhone=false;try{isPhone=window.matchMedia('(pointer:coarse)').matches;}catch(e){}
+  var canFiles=false;try{canFiles=!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'test.mp4',{type:'video/mp4'})]}));}catch(e){canFiles=false;}
+  var useNative=isPhone&&canFiles,shareFile=null,preparing=null,waiting=false;
+  if(data.name){shareNote.textContent='The video includes '+data.name+'’s details, so share it with people you’d like to see it. Posting to TikTok or Instagram? Turn on the AI-generated label when you post.';}
+  function copyCap(){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(CAP).then(function(){capCopy.textContent='Copied';},function(){});}}catch(e){}}
+  function prepare(){
+    if(!useNative||shareFile||preparing){return;}
+    preparing=fetch(data.url,{referrerPolicy:'no-referrer',credentials:'omit'}).then(function(r){if(!r.ok){throw new Error('http '+r.status);}return r.blob();}).then(function(b){
+      if(!b||b.size<10000){throw new Error('empty');}
+      shareFile=new File([b],fileName,{type:'video/mp4'});
+      if(waiting){waiting=false;shareBtn.disabled=false;shareBtn.textContent='Share now';shareStatus.textContent='Ready. Tap Share now, then pick Instagram, Facebook, TikTok or WhatsApp.';}
+    }).catch(function(){preparing=null;if(waiting){waiting=false;shareBtn.disabled=false;shareBtn.textContent='Share video';shareStatus.textContent='We couldn’t get your video ready to share. Tap Download, then add it to your post.';}});
+  }
+  function showQr(){
+    qr.style.display='flex';
+    shareStatus.textContent='Sharing works best from your phone.';
+    if($('qrImg').getAttribute('src')){return;}
+    var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    s.onload=function(){try{var q=qrcode(0,'M');q.addData(location.href);q.make();$('qrImg').setAttribute('src',q.createDataURL(6,4));}catch(e){qr.querySelector('p').textContent='Open this page on your phone to share your video, or tap Download and add it to your post.';}};
+    s.onerror=function(){qr.querySelector('p').textContent='Open this page on your phone to share your video, or tap Download and add it to your post.';};
+    document.head.appendChild(s);
+  }
+  if(window.__smShare){setTimeout(function(){var el=$('share');if(el&&el.scrollIntoView){el.scrollIntoView({behavior:'smooth',block:'center'});}},700);}
+  vid.addEventListener('play',prepare);
+  capCopy.addEventListener('click',copyCap);
+  shareBtn.addEventListener('click',function(){
+    copyCap();
+    if(!useNative){showQr();return;}
+    if(shareFile){
+      shareStatus.textContent='Caption copied. Paste it into your post.';
+      navigator.share({files:[shareFile]}).catch(function(err){if(err&&err.name==='AbortError'){return;}shareStatus.textContent='Sharing didn’t open. Tap Download, then add the video to your post.';});
+      return;
+    }
+    waiting=true;shareBtn.disabled=true;shareBtn.textContent='Getting your video ready...';shareStatus.textContent='Caption copied. This takes a few seconds.';
+    prepare();
   });
 })();
 </script>
