@@ -410,6 +410,7 @@
 
   var vid=$('vid'),cover=$('cover'),player=$('player'),dl=$('dl'),status=$('status'),bar=$('bar'),fill=$('barfill');
   var fileName='Santa-Magic'+(data.name?'-'+data.name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,''):'')+'.mp4';
+  if(!data.exp){$('tip').textContent='This link keeps working through Christmas. Tap Download to keep a copy on your phone or computer too.';}
   if(data.name){
     $('headline').textContent=data.name+'’s message from Santa';
     document.title=data.name+'’s video | Santa Magic';
