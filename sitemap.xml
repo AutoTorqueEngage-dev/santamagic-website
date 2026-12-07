@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://santamagic.com.au/watch/</loc>
-    <lastmod>2026-12-01T23:23:14.600Z</lastmod>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
     <loc>https://santamagic.com.au/</loc>
-    <lastmod>2026-12-01T22:18:46.931Z</lastmod>
+    <lastmod>2026-12-07T08:12:33.796Z</lastmod>
     <changefreq>weekly</changefreq>
   </url>
   <url>
     <loc>https://santamagic.com.au/studio/</loc>
-    <lastmod>2026-11-29T23:17:07.562Z</lastmod>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
-    <loc>https://santamagic.com.au/terms/</loc>
-    <lastmod>2026-11-29T23:02:37.255Z</lastmod>
+    <lastmod>2026-12-07T08:12:25.627Z</lastmod>
     <changefreq>weekly</changefreq>
   </url>
   <url>
     <loc>https://santamagic.com.au/privacy/</loc>
-    <lastmod>2026-11-24T11:39:50.531Z</lastmod>
+    <lastmod>2026-12-07T08:08:31.625Z</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://santamagic.com.au/terms/</loc>
+    <lastmod>2026-12-07T08:08:31.063Z</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://santamagic.com.au/watch/</loc>
+    <lastmod>2026-12-07T08:08:29.850Z</lastmod>
     <changefreq>weekly</changefreq>
   </url>
 </urlset>
