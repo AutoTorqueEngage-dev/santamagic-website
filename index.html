@@ -602,6 +602,7 @@
    <p class="lede" style="margin-top:18px;color:#F3D9D3">Tell us a little about them and Santa takes it from there. You'll read every word and hear his voice before anything is made.</p>
    <ul class="ticks">
     <li>A video of up to 90 seconds from Santa or Mrs Claus, written around their name and the little things that made their year</li>
+    <li>One for each child, so nobody misses out. Order up to 6 at once, each written fresh</li>
     <li>You shape every word, with up to five rounds of changes</li>
     <li>Hear the voice first, with up to three previews, before anything is made</li>
     <li>In your inbox within 15 minutes of approving, yours to keep and replay</li>
@@ -616,16 +617,18 @@
    <p class="price-sub">Per video, everything included. Nothing extra at checkout.</p>
    <p class="for-note" id="forNote" role="status"></p>
    <form id="buyForm" novalidate>
-    <label for="qty">How many videos would you like?</label>
+    <label for="qty">How many videos? One for each child</label>
     <select id="qty" name="qty"><option value="1">1 video</option><option value="2">2 videos</option><option value="3">3 videos</option><option value="4">4 videos</option><option value="5">5 videos</option><option value="6">6 videos</option></select>
-    <p class="fine" style="text-align:left;margin:6px 0 0">Up to 6, each one made for one special person.</p>
+    <p class="fine" style="text-align:left;margin:6px 0 0">Each video is made for one person, with their own name and story. Up to 6 per order.</p>
     <div id="names"></div>
+    <p class="add-more" id="addMore"><span id="addMoreLead">More than one little one at home?</span> <button type="button" id="addBtn">+ Add a video for another child</button></p>
     <p class="total" id="total" aria-live="polite">Total: A$14.95</p>
     <label for="name">Your first name</label>
     <input id="name" name="name" type="text" autocomplete="name" placeholder="e.g. Sarah">
     <p class="fine" style="text-align:left;margin:6px 0 0">For your receipt. Their name and details come after payment.</p>
     <label for="email">Your email (your order codes are sent here)</label>
     <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+    <p class="fine" style="text-align:left;margin:6px 0 0">If you don't finish checking out, we'll send you one reminder email. You can unsubscribe at any time.</p>
     <button class="btn btn-red" type="submit" id="buyBtn">Create their video</button>
     <p class="err" id="err" role="alert">Enter a valid email address. Your order code is sent there.</p>
     <p class="fine" style="color:var(--ink);font-weight:600;margin-top:16px">You'll read every word and hear the voice before anything is made.</p>
@@ -701,7 +704,11 @@ function money(q){return (Math.round(q*PRICE_C)/100).toFixed(2);}
 function clean(s){return String(s||'').replace(/[‘’]/g,"'").replace(/[^A-Za-zÀ-ɏ' -]/g,'').replace(/\s+/g,' ').trim().slice(0,20);}
 function qtyNow(){var q=parseInt(sel.value,10);return (q>=1&&q<=6)?q:1;}
 function btnLabel(){var q=qtyNow();return q===1?'Create their video':'Create '+q+' videos';}
-function buildNames(){var q=qtyNow(),old=[].map.call(namesBox.querySelectorAll('input'),function(i){return i.value;});namesBox.innerHTML='';for(var i=0;i<q;i++){var l=document.createElement('label');l.setAttribute('for','vn'+i);l.textContent=q===1?'Who is the video for? First name only (optional)':'Who is video '+(i+1)+' for? First name only (optional)';var inp=document.createElement('input');inp.type='text';inp.id='vn'+i;inp.maxLength=20;inp.autocomplete='off';inp.value=old[i]||'';namesBox.appendChild(l);namesBox.appendChild(inp);}totalEl.textContent=q===1?'Total: A$14.95':'Total: A$'+money(q)+' for '+q+' videos';btn.textContent=btnLabel();}
+function buildNames(){var q=qtyNow(),old=[].map.call(namesBox.querySelectorAll('input'),function(i){return i.value;});namesBox.innerHTML='';for(var i=0;i<q;i++){var l=document.createElement('label');l.setAttribute('for','vn'+i);l.textContent=q===1?'Who is the video for? First name only (optional)':'Who is video '+(i+1)+' for? First name only (optional)';var inp=document.createElement('input');inp.type='text';inp.id='vn'+i;inp.maxLength=20;inp.autocomplete='off';inp.value=old[i]||'';namesBox.appendChild(l);namesBox.appendChild(inp);}totalEl.textContent=q===1?'Total: A$14.95':'Total: A$'+money(q)+' for '+q+' videos';btn.textContent=btnLabel();if(typeof updAdd==='function'){updAdd();}}
+var addP=document.getElementById('addMore'),addLead=document.getElementById('addMoreLead'),addBtn=document.getElementById('addBtn');
+function updAdd(){var q=qtyNow();addP.hidden=q>=6;addLead.style.display=q===1?'':'none';}
+addBtn.addEventListener('click',function(){var q=qtyNow();if(q<6){sel.value=String(q+1);buildNames();var last=document.getElementById('vn'+q);if(last){last.focus();}}});
+try{var pq=parseInt(new URLSearchParams(location.search).get('q'),10);if(pq>=1&&pq<=6){sel.value=String(pq);}}catch(e){}
 sel.addEventListener('change',buildNames);buildNames();
 form.addEventListener('submit',function(e){
  e.preventDefault();
@@ -712,6 +719,7 @@ form.addEventListener('submit',function(e){
  var pn=(q===1&&!names[0])?'Santa Magic personalised video':'Santa Magic - '+q+(q===1?' video':' videos')+' for: '+names.map(function(n){return n||'-';}).join('|');
  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
  try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});if(window.fbq){fbq('track','InitiateCheckout',{value:amount,currency:'AUD'});}}catch(x){}
+ try{var RW='https://engage.autotorque.ai/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|')}});if(navigator.sendBeacon){navigator.sendBeacon(RW,rb);}else{fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
  btn.disabled=true;btn.textContent='Opening secure checkout';
  try{
   if(typeof window.__processDonation!=='function'){throw new Error('not ready');}
