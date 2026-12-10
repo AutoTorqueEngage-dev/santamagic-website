@@ -622,11 +622,11 @@
     <select id="qty" name="qty"><option value="1">1 video</option><option value="2">2 videos</option><option value="3">3 videos</option><option value="4">4 videos</option><option value="5">5 videos</option><option value="6">6 videos</option></select>
     <p class="fine" style="text-align:left;margin:6px 0 0">Each video is made for one person, with their own name and story. Up to 6 per order.</p>
     <div id="names"></div>
+    <p class="fine" id="namesHint" style="text-align:left;margin:6px 0 0">Just their first name for now. You'll tell Santa all about them after payment.</p>
     <p class="add-more" id="addMore"><span id="addMoreLead">More than one little one at home?</span> <button type="button" id="addBtn">+ Add a video for another child</button></p>
     <p class="total" id="total" aria-live="polite">Total: A$14.95</p>
-    <label for="name">Your first name</label>
-    <input id="name" name="name" type="text" autocomplete="name" placeholder="e.g. Sarah">
-    <p class="fine" style="text-align:left;margin:6px 0 0">For your receipt. Their name and details come after payment.</p>
+    <label for="name">Your first name (for your receipt)</label>
+    <input id="name" name="name" type="text" autocomplete="given-name" autocapitalize="words" placeholder="e.g. Sarah">
     <label for="email">Your email (your order codes are sent here)</label>
     <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
     <p class="fine" style="text-align:left;margin:6px 0 0">If you don't finish checking out, we'll send you one reminder email. You can unsubscribe at any time.</p>
@@ -680,6 +680,7 @@
   var n=input.value.replace(/[<>]/g,'').trim();
   if(n){who.textContent=n;cta.textContent='Create '+n+(/s$/i.test(n)?"'":"'s")+' video';}
   else{who.textContent='someone special';cta.textContent='Create their video';}
+  try{var v0=document.getElementById('vn0');if(v0&&(!v0.value||v0.getAttribute('data-hero')==='1')){v0.value=n.slice(0,30);v0.setAttribute('data-hero',n?'1':'0');}}catch(x){}
  });
 
  var SRC='https://engage.autotorque.ai/objects/quick-uploads/1064/e8d8b6ad58d39778.mp4',screen=document.getElementById('screen'),started=false;
@@ -702,10 +703,12 @@
 
 var PRICE_C=1495,form=document.getElementById('buyForm'),btn=document.getElementById('buyBtn'),err=document.getElementById('err'),email=document.getElementById('email'),sel=document.getElementById('qty'),namesBox=document.getElementById('names'),totalEl=document.getElementById('total');
 function money(q){return (Math.round(q*PRICE_C)/100).toFixed(2);}
-function clean(s){return String(s||'').replace(/[‘’]/g,"'").replace(/[^A-Za-zÀ-ɏ' -]/g,'').replace(/\s+/g,' ').trim().slice(0,20);}
+function clean(s){s=String(s||'').replace(/[‘’]/g,"'").replace(/[^A-Za-zÀ-ɏ' -]/g,'').replace(/\s+/g,' ').trim();if(s.length>20){var c=s.slice(0,21),k=c.lastIndexOf(' ');s=(k>0?c.slice(0,k):s.slice(0,20)).trim();}if(s&&(s===s.toUpperCase()||s===s.toLowerCase())){s=s.toLowerCase().replace(/(^|[\s'-])([a-zà-ɏ])/g,function(m,a,b){return a+b.toUpperCase();});}return s;}
+function joinNames(a){return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+var EGS=['Ollie','Mia','Jack','Ruby','Leo','Isla'];
 function qtyNow(){var q=parseInt(sel.value,10);return (q>=1&&q<=6)?q:1;}
 function btnLabel(){var q=qtyNow();return q===1?'Create their video':'Create '+q+' videos';}
-function buildNames(){var q=qtyNow(),old=[].map.call(namesBox.querySelectorAll('input'),function(i){return i.value;});namesBox.innerHTML='';for(var i=0;i<q;i++){var l=document.createElement('label');l.setAttribute('for','vn'+i);l.textContent=q===1?'Who is the video for? First name only (optional)':'Who is video '+(i+1)+' for? First name only (optional)';var inp=document.createElement('input');inp.type='text';inp.id='vn'+i;inp.maxLength=20;inp.autocomplete='off';inp.value=old[i]||'';namesBox.appendChild(l);namesBox.appendChild(inp);}totalEl.textContent=q===1?'Total: A$14.95':'Total: A$'+money(q)+' for '+q+' videos';btn.textContent=btnLabel();if(typeof updAdd==='function'){updAdd();}}
+function buildNames(){var q=qtyNow(),old=[].map.call(namesBox.querySelectorAll('input'),function(i){return i.value;});namesBox.innerHTML='';for(var i=0;i<q;i++){var l=document.createElement('label');l.setAttribute('for','vn'+i);l.textContent=q===1?'Who is Santa talking to? (optional)':'Video '+(i+1)+': who is Santa talking to? (optional)';var inp=document.createElement('input');inp.type='text';inp.id='vn'+i;inp.name='sm-v'+(i+1);inp.maxLength=30;inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','words');inp.setAttribute('data-lpignore','true');inp.setAttribute('data-1p-ignore','');inp.placeholder='e.g. '+EGS[i];inp.value=old[i]||'';inp.addEventListener('input',function(){this.setAttribute('data-hero','0');});namesBox.appendChild(l);namesBox.appendChild(inp);}totalEl.textContent=q===1?'Total: A$14.95':'Total: A$'+money(q)+' for '+q+' videos';btn.textContent=btnLabel();if(typeof updAdd==='function'){updAdd();}}
 var addP=document.getElementById('addMore'),addLead=document.getElementById('addMoreLead'),addBtn=document.getElementById('addBtn');
 function updAdd(){var q=qtyNow();addP.hidden=q>=6;addLead.style.display=q===1?'':'none';}
 addBtn.addEventListener('click',function(){var q=qtyNow();if(q<6){sel.value=String(q+1);buildNames();var last=document.getElementById('vn'+q);if(last){last.focus();}}});
@@ -717,14 +720,17 @@ form.addEventListener('submit',function(e){
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent='Enter a valid email address. Your order code is sent there.';err.classList.add('show');email.focus();return;}
  err.classList.remove('show');
  var q=qtyNow(),amount=Math.round(q*PRICE_C)/100,names=[].map.call(namesBox.querySelectorAll('input'),function(i){return clean(i.value);});
- var pn=(q===1&&!names[0])?'Santa Magic personalised video':'Santa Magic - '+q+(q===1?' video':' videos')+' for: '+names.map(function(n){return n||'-';}).join('|');
+ var named=names.filter(function(n){return n;}),miss=q-named.length,pn;
+ if(q===1){pn='Santa Magic personalised video'+(named[0]?' for '+named[0]:'');}
+ else{pn=q+' Santa Magic personalised videos'+(named.length?' for '+(miss?named.join(', ')+' and '+miss+' more':joinNames(named)):'');}
+ var pd=(q===1?'Up to 90 seconds, written with you.':'One video for each person, up to 90 seconds each and written with you. A$14.95 per video.')+' You read every word and hear the voice before anything is made, then it arrives by email within 15 minutes of approving.';
  try{var smEm=String(v).trim().toLowerCase();sessionStorage.setItem('smEm',smEm);if(window.fbq){fbq('init','1744420550588132',{em:smEm});}}catch(x){}  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
  try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});if(window.fbq){fbq('track','InitiateCheckout',{value:amount,currency:'AUD'});}}catch(x){}
  try{var RW='https://engage.autotorque.ai/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|')}});if(navigator.sendBeacon){navigator.sendBeacon(RW,rb);}else{fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
  btn.disabled=true;btn.textContent='Opening secure checkout';
  try{
   if(typeof window.__processDonation!=='function'){throw new Error('not ready');}
-  var p=window.__processDonation({amount:amount,email:v,name:document.getElementById('name').value.trim(),productName:pn,productDescription:'Santa Magic personalised video'+(q>1?' x'+q:'')});
+  var p=window.__processDonation({amount:amount,email:v,name:document.getElementById('name').value.trim(),productName:pn,productDescription:pd});
   if(p&&p.catch){p.catch(function(){reset('Checkout did not open. Please try again.');});}
  }catch(x){reset('Checkout did not open. Please try again.');}
  setTimeout(function(){reset();},10000);
