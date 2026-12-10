@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-AU">
 <head>
+<script>(function(){try{var e=location.href.match(/[?&#]email=([^&#]+)/i);if(e){window.__smEm=decodeURIComponent(e[1]).trim().toLowerCase();}}catch(x){}})();</script>
 <script>(function(){try{var href=location.href,m=href.match(/^([^?#]*)(\?[^#]*)?(#.*)?$/);if(!m)return;var q=m[2]||'',h=m[3]||'';function cl(s){if(!s)return s;var p=s.slice(1).split('&').filter(function(x){return x&&!/^email=/i.test(x);});return p.length?'?'+p.join('&'):'';}var nh=h,i=h.indexOf('?');if(i>=0){nh=h.slice(0,i)+cl(h.slice(i));}var n=m[1]+cl(q)+nh;if(n!==href&&window.history&&history.replaceState){history.replaceState(null,'',n);}}catch(e){}})();</script>
 <!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NJVHDDVP');</script><!-- End Google Tag Manager -->
 <meta charset="utf-8">
@@ -18,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&display=swap" rel="stylesheet">
 
-<!-- Meta Pixel Code --><script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1744420550588132'); fbq('track', 'PageView');</script><noscript> <img height="1" width="1" src="https://www.facebook.com/tr?id=1744420550588132&ev=PageView&noscript=1"/></noscript><!-- End Meta Pixel Code -->
+<!-- Meta Pixel Code --><script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1744420550588132', (function(){var d={};try{var e=window.__smEm||sessionStorage.getItem('smEm');if(e){d.em=e;}}catch(x){}return d;})()); fbq('track', 'PageView');</script><noscript> <img height="1" width="1" src="https://www.facebook.com/tr?id=1744420550588132&ev=PageView&noscript=1"/></noscript><!-- End Meta Pixel Code -->
 <script>(function(){if(!window.__smPaid)return;var go=function(){location.replace('https://santamagic.com.au/studio/');};try{var tid='';try{var hs=location.hash||'',hi=hs.indexOf('?');var q=new URLSearchParams(location.search+(hi>=0?'&'+hs.slice(hi+1):''));tid=q.get('session_id')||q.get('sessionId')||'';}catch(e){}window.dataLayer=window.dataLayer||[];var qty=1;try{qty=parseInt(sessionStorage.getItem('smQty'),10)||1;}catch(e){} if(qty<1||qty>6){qty=1;} var val=Math.round(qty*1495)/100;window.dataLayer.push({event:'purchase',ecommerce:{transaction_id:tid,currency:'AUD',value:val,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:qty}]}});if(window.fbq){fbq('track','Purchase',{value:val,currency:'AUD',content_name:'Santa Magic personalised video'},tid?{eventID:tid}:{});}}catch(e){}setTimeout(go,2000);})();</script>
 
 <!-- SEO Meta Tags -->
@@ -717,7 +718,7 @@ form.addEventListener('submit',function(e){
  err.classList.remove('show');
  var q=qtyNow(),amount=Math.round(q*PRICE_C)/100,names=[].map.call(namesBox.querySelectorAll('input'),function(i){return clean(i.value);});
  var pn=(q===1&&!names[0])?'Santa Magic personalised video':'Santa Magic - '+q+(q===1?' video':' videos')+' for: '+names.map(function(n){return n||'-';}).join('|');
- try{sessionStorage.setItem('smQty',String(q));}catch(x){}
+ try{var smEm=String(v).trim().toLowerCase();sessionStorage.setItem('smEm',smEm);if(window.fbq){fbq('init','1744420550588132',{em:smEm});}}catch(x){}  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
  try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});if(window.fbq){fbq('track','InitiateCheckout',{value:amount,currency:'AUD'});}}catch(x){}
  try{var RW='https://engage.autotorque.ai/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|')}});if(navigator.sendBeacon){navigator.sendBeacon(RW,rb);}else{fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
  btn.disabled=true;btn.textContent='Opening secure checkout';
