@@ -424,5 +424,37 @@
  </div>
 </footer>
 
+
+<script>
+(function(){
+  var id='2686379',buttonId='ultra-fast-widget-bubble-'+id;
+  function prepare(){
+    var bubble=document.getElementById(buttonId);
+    if(!bubble)return;
+    observer.disconnect();
+    var key='autoOpenTimer_'+id;
+    if(window[key]){clearTimeout(window[key]);window[key]=null;}
+    bubble.setAttribute('role','button');
+    bubble.tabIndex=0;
+    bubble.setAttribute('aria-label','Santa Magic Concierge chat');
+    bubble.addEventListener('keydown',function(e){
+      if(e.target===bubble&&(e.key==='Enter'||e.key===' ')){e.preventDefault();bubble.click();}
+    });
+    var chat=document.getElementById('smAsk');
+    if(chat){
+      chat.parentElement.hidden=false;
+      chat.addEventListener('click',function(e){
+        if(document.getElementById(buttonId)&&bubble.getClientRects().length){
+          e.preventDefault();bubble.click();
+        }
+      });
+    }
+  }
+  var observer=new MutationObserver(prepare);
+  observer.observe(document.body,{childList:true});
+  setTimeout(function(){observer.disconnect();},30000);
+})();
+</script>
+<script src="https://paymegpt.com/widget.js" data-widget="2686379" async></script>
 </body>
 </html>
