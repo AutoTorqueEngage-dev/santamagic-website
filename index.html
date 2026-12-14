@@ -87,6 +87,13 @@
 @media(max-width:1060px){.sm-offer{order:2}.order-card{grid-row:1;width:100%;margin:auto}#order{padding-top:78px}.hero .lede{margin:14px 0 10px}.screen{margin-bottom:20px}.hero-grid{min-width:0}}
 @media(max-width:600px){.order-card{padding:24px 17px}.order-card input,.order-card select{padding:11px 12px}.order-card label{margin-top:10px}.order-card .btn{font-size:16px}.order-card .fine{font-size:13px;line-height:1.4}.sm-offer{font-size:16px}.sm-offer span{font-size:14px}.order-card h2.sm-order-title{font-size:22px}.order-card .price{font-size:32px}.hero h1{font-size:clamp(34px,9vw,46px);overflow-wrap:anywhere}}
 </style>
+<style id="sm-concierge">
+#ultra-fast-widget-bubble-2686379,#ultra-fast-widget-popup-2686379{animation:none!important}
+#ultra-fast-widget-bubble-2686379:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #17402F!important}
+body:has(#buyForm:focus-within) #ultra-fast-widget-popup-2686379{display:none!important}
+body:has(#donation-success-overlay) [id^="ultra-fast-widget-"]{display:none!important}
+@media(max-width:700px){#ultra-fast-widget-bubble-2686379{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:16px!important}#ultra-fast-widget-popup-2686379{max-width:calc(100vw - 40px)!important;bottom:calc(92px + env(safe-area-inset-bottom))!important}}
+</style>
 
 <!-- SEO Meta Tags -->
 <title>Santa Magic | Personalised video messages from Santa and Mrs Claus</title>
@@ -853,7 +860,6 @@ function reset(msg){btn.disabled=false;btn.textContent=btnLabel();if(msg){smMeas
 </script>
 
 <script>(function(){var a=new Audio(),cur=null;a.preload='none';function stop(){if(cur){cur.setAttribute('aria-pressed','false');cur=null;}}document.querySelectorAll('.vh').forEach(function(b){b.addEventListener('click',function(){if(cur===b){if(a.paused){a.play();b.setAttribute('aria-pressed','true');}else{a.pause();b.setAttribute('aria-pressed','false');}return;}stop();cur=b;a.src=b.getAttribute('data-src');b.setAttribute('aria-pressed','true');a.play().catch(function(){stop();});});});a.addEventListener('ended',stop);})();</script>
-
 <script>
 (function(){
   var id='2686379',buttonId='ultra-fast-widget-bubble-'+id;
