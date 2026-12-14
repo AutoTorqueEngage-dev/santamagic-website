@@ -316,7 +316,7 @@
 </head>
 <body>
 <main>
-<a class="brand" href="https://www.santamagic.com.au/"><img alt="" src="https://engage.autotorque.ai/objects/quick-uploads/1064/d25294f06750ae52.jpg">Santa Magic</a>
+<a class="brand" href="https://www.santamagic.com.au/"><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#951725" stroke="#e4c888"/><path d="M20 5 Q21 19 34 20 Q21 21 20 35 Q19 21 6 20 Q19 19 20 5Z" fill="#ffe8b0"/><path d="M11 11L29 29M29 11L11 29" stroke="#ffe8b0"/></svg>Santa Magic</a>
 <div class="eyebrow">From the North Pole</div>
 <h1>Sean, I have <em>a confession…</em></h1>
 <figure>
@@ -326,19 +326,35 @@
 </div>
 <figcaption id="hint"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>Sound on &nbsp;·&nbsp; 1 min 1 sec</figcaption>
 </figure>
+<section id="letter" hidden><p>Well, well, well… Sean Szeps.</p><p>I’ve been watching your parenting videos, and I must say, you’ve raised some very important issues about the unequal distribution of household responsibilities.</p><p>Which is rather awkward for me… But it’s 2026 and I am very progressive!</p><p>Every December, millions of exhausted parents do the shopping, hide the presents, wrap everything, move a bloody elf around the house for 24 consecutive nights… and then I turn up, eat a biscuit and take all the credit.</p><p>Frankly, Sean, it’s the greatest arrangement in history.</p><p>Now, I’ve teamed up with the elves at Santa Magic in Australia, and we’d love to give three of your followers their very own personalised video from me this Christmas.</p><p>You pick the winners. I’ll handle the magic.</p><p>And before you ask, yes, you’re on the nice list.</p><p>Although Mrs Claus has requested a second opinion.</p><p>Merry Christmas, Sean!</p><p><i>Santa</i></p></section>
 <p class="note">P.S. Mrs Claus insists she had nothing to do with this.</p>
-<a class="link" href="https://engage.autotorque.ai/objects/quick-uploads/1064/f7332d70cdf0f993.mp4">Open the video directly</a>
+<a id="direct" class="link" href="https://engage.autotorque.ai/objects/quick-uploads/1064/f7332d70cdf0f993.mp4">Open the video directly</a>
 </main>
 <script>
 (function(){
 const v=document.getElementById('santa'),b=document.getElementById('play');
 function showControls(){b.hidden=true;v.controls=true}
-function fallback(){showControls();document.getElementById('hint').textContent='Having trouble playing? Use the direct link below.'}
+const letter=document.getElementById('letter');
+let secondary=false;
+function readMessage(){
+ v.closest('.frame').hidden=true;
+ document.getElementById('hint').textContent='Video unavailable here. Santa left you a letter instead.';
+ letter.hidden=false;
+}
+function fallback(){
+ if(!secondary && Date.now()<1797897600000-60000){
+  secondary=true;
+  v.removeAttribute('poster');
+  v.src="https://files2.heygen.ai/aws_pacific/avatar_tmp/236b8892cc6c4790922a423099ac685e/81c1ec4a08cb472c03e82b78aab5125c.mp4?download_id=ccafbcee-e807-48b3-9251-0cac5f821d95&Expires=1797897600&Signature=BSKabK7gi58vNk0TyHan1dEAc6cxleVG39huLaA20b0orDvif7tfEQhir7kkJ8HHPAn4NR9g52-n-j1ytRhqXiamxRtCJX46qTOz38iDcHgnLAEWziDowd9AYszOZh-bMf~XaZHn1YQ0VssjrFObMJtPABGfgMLSGYtb9QJLyC47xYum0RxMJAEG-KAgjereoOdeAeyykkDOrCafCwUFcW6mtNhrfxmKLL8PeO-8SN7d9Q6IpInSDzCmsj6PzUbCEOXf2eEfZPupldBZmPCs~UGcEXP7bw47ztQVXHZXUeb7VSGSmUCKQQuBXBx5uayBPM-0HqF3fIN9lXFxCyuqmg__&Key-Pair-Id=K3H8X2ML80PLF9";
+  v.preload='metadata';
+  b.hidden=false;v.controls=false;
+  v.load();
+ }else readMessage();
+}
 v.addEventListener('error',fallback);
 v.addEventListener('playing',showControls);
-if(v.error){fallback();return}
-b.hidden=false;v.controls=false;
-b.addEventListener('click',function(){showControls();v.muted=false;try{const p=v.play();if(p)p.catch(fallback)}catch(e){fallback()}});
+b.addEventListener('click',function(){showControls();v.muted=false;try{const p=v.play();if(p)p.catch(function(){if(!v.error)showControls()})}catch(e){showControls()}});
+if(v.error){fallback()}else{b.hidden=false;v.controls=false}
 })();
 </script>
 </body></html>
