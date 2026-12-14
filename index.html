@@ -725,7 +725,7 @@
    <details><summary>Can I get a refund if I change my mind?</summary><p>Yes. For any video where you haven't approved a script yet, you can ask for a full refund of that video within 30 days of ordering. Once you approve a script, change of mind refunds no longer apply to that video, because it is made from the script and voice you chose.</p></details>
    <details><summary>What if something isn't right?</summary><p>Email <a href="mailto:support@santamagic.com.au">support@santamagic.com.au</a> with your order code. If something went wrong on our side, we'll remake your video or refund you. Your rights under the Australian Consumer Law always apply. See our <a href="https://santamagic.com.au/terms/">Terms</a>.</p></details>
   </div>
-  <div class="cta-row center"><p>Still wondering about something? <a class="text-cta" href="mailto:support@santamagic.com.au">Email our team</a> and we’ll help.</p><a class="btn btn-red" href="#order">Make their Christmas magic</a></div>
+  <div class="cta-row center"><p>Still have a question? <span hidden><a class="text-cta" id="smAsk" href="mailto:support@santamagic.com.au">Chat with our Concierge</a> or </span><a class="text-cta" href="mailto:support@santamagic.com.au">email our team</a>.</p><a class="btn btn-red" href="#order">Make their Christmas magic</a></div>
  </div>
 </section>
 </main>
@@ -853,5 +853,37 @@ function reset(msg){btn.disabled=false;btn.textContent=btnLabel();if(msg){smMeas
 </script>
 
 <script>(function(){var a=new Audio(),cur=null;a.preload='none';function stop(){if(cur){cur.setAttribute('aria-pressed','false');cur=null;}}document.querySelectorAll('.vh').forEach(function(b){b.addEventListener('click',function(){if(cur===b){if(a.paused){a.play();b.setAttribute('aria-pressed','true');}else{a.pause();b.setAttribute('aria-pressed','false');}return;}stop();cur=b;a.src=b.getAttribute('data-src');b.setAttribute('aria-pressed','true');a.play().catch(function(){stop();});});});a.addEventListener('ended',stop);})();</script>
+
+<script>
+(function(){
+  var id='2686379',buttonId='ultra-fast-widget-bubble-'+id;
+  function prepare(){
+    var bubble=document.getElementById(buttonId);
+    if(!bubble)return;
+    observer.disconnect();
+    var key='autoOpenTimer_'+id;
+    if(window[key]){clearTimeout(window[key]);window[key]=null;}
+    bubble.setAttribute('role','button');
+    bubble.tabIndex=0;
+    bubble.setAttribute('aria-label','Santa Magic Concierge chat');
+    bubble.addEventListener('keydown',function(e){
+      if(e.target===bubble&&(e.key==='Enter'||e.key===' ')){e.preventDefault();bubble.click();}
+    });
+    var chat=document.getElementById('smAsk');
+    if(chat){
+      chat.parentElement.hidden=false;
+      chat.addEventListener('click',function(e){
+        if(document.getElementById(buttonId)&&bubble.getClientRects().length){
+          e.preventDefault();bubble.click();
+        }
+      });
+    }
+  }
+  var observer=new MutationObserver(prepare);
+  observer.observe(document.body,{childList:true});
+  setTimeout(function(){observer.disconnect();},30000);
+})();
+</script>
+<script src="https://paymegpt.com/widget.js" data-widget="2686379" async></script>
 </body>
 </html>
