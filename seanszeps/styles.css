@@ -22,3 +22,4 @@ figcaption{display:flex;align-items:center;justify-content:center;gap:9px;color:
 .link{display:inline-block;padding:12px 6px;color:#f2e4c8;font-size:14px;text-underline-offset:4px;text-decoration-color:#d6b06280}
 @media(max-width:560px){h1{font-size:clamp(34px,9.1vw,46px)}h1 em{display:block}main{width:92vw}.note{max-width:17em}.eyebrow{font-size:10px}.frame{border-radius:12px}}
 @media(max-height:500px) and (orientation:landscape){main{padding:10px 0}.brand,.eyebrow{display:none}h1{font-size:26px;margin:0 auto 10px}figure{max-width:111vh}figcaption{margin:8px auto}}
+#letter{max-width:580px;margin:16px auto;text-align:left;background:#fff8ec;color:#163329;padding:16px clamp(20px,4vw,42px);border-radius:14px;font:19px/1.45 Georgia,serif}#letter p{margin:14px 0}#letter i{font-size:30px;color:#92162a} figcaption{flex-wrap:wrap}
