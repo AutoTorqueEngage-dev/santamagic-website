@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://santamagic.com.au/watch/</loc>
+    <lastmod>2026-12-14T10:01:17.260Z</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
     <loc>https://santamagic.com.au/</loc>
     <lastmod>2026-12-14T09:47:50.634Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -18,11 +23,6 @@
   <url>
     <loc>https://santamagic.com.au/privacy/</loc>
     <lastmod>2026-12-14T09:14:08.862Z</lastmod>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
-    <loc>https://santamagic.com.au/watch/</loc>
-    <lastmod>2026-12-14T09:01:55.996Z</lastmod>
     <changefreq>weekly</changefreq>
   </url>
   <url>
