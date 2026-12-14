@@ -1,12 +1,55 @@
 <!DOCTYPE html>
 <html lang="en-AU">
 <head>
-<script>(function(){try{var e=location.href.match(/[?&#]email=([^&#]+)/i);if(e){window.__smEm=decodeURIComponent(e[1]).trim().toLowerCase();}}catch(x){}})();</script>
-<script>(function(){try{var href=location.href,m=href.match(/^([^?#]*)(\?[^#]*)?(#.*)?$/);if(!m)return;var q=m[2]||'',h=m[3]||'';function cl(s){if(!s)return s;var p=s.slice(1).split('&').filter(function(x){return x&&!/^email=/i.test(x);});return p.length?'?'+p.join('&'):'';}var nh=h,i=h.indexOf('?');if(i>=0){nh=h.slice(0,i)+cl(h.slice(i));}var n=m[1]+cl(q)+nh;if(n!==href&&window.history&&history.replaceState){history.replaceState(null,'',n);}}catch(e){}})();</script>
-<!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NJVHDDVP');</script><!-- End Google Tag Manager -->
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin">
+<script id="sm-start">
+(function(){
+  var u=new URL(location.href), query=u.searchParams;
+  var tail=u.hash.indexOf('?'), fragment=new URLSearchParams(tail<0?u.hash.slice(1):u.hash.slice(tail+1));
+  function value(k){return query.get(k)||fragment.get(k)||'';}
+  var status=value('donation')||value('payment')||value('cart');
+  var sid=value('session_id')||value('sessionId');
+  var success=status==='success'&&/^cs_(live|test)_[a-zA-Z0-9_]{5,240}$/.test(sid);
+  var cancelled=status==='cancelled';
+  var personal=/[?&#](email|session_id|sessionId|product)=/i.test(u.href);
+  if(status||personal){
+    var anchor=cancelled?'#order':(status?'':u.hash.split('?')[0]);
+    if(/[=&]/.test(anchor))anchor='';
+    if(status)u.search=success?'?donation=success':'';
+    else Array.from(query.keys()).forEach(function(k){if(/^(email|session_id|sessionId|product)$/i.test(k))query.delete(k);});
+    history.replaceState(null,'',u.pathname+u.search+anchor);
+  }
+  window.smCancelled=cancelled;
+  if(!success){try{sessionStorage.removeItem('smEm');}catch(e){}return;}
+  window.__smPaid=true;
+  fetch('https://paymegpt.com/api/landing-pages/public/L7KshsF2Ac/checkout/confirm',{
+    method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+    body:JSON.stringify({sessionId:sid})
+  }).catch(function(){});
+  window.addEventListener('DOMContentLoaded',function(){
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
+    setTimeout(function(){location.replace('https://santamagic.com.au/studio/');},2000);
+  });
+  document.addEventListener('smAttributionReady',function(){
+    try{
+      var em=sessionStorage.getItem('smEm')||'',qty=parseInt(sessionStorage.getItem('smQty'),10)||1;
+      sessionStorage.removeItem('smEm');sessionStorage.removeItem('smQty');
+      if(!/^cs_live_/.test(sid)||!window.smAttributionAllowed()||window.smTrackingTestEmail(em))return;
+      if(qty<1||qty>6)qty=1;
+      var key='smGaPurchase:'+sid;
+      if(sessionStorage.getItem(key))return;
+      sessionStorage.setItem(key,'1');
+      window.dataLayer=window.dataLayer||[];
+      window.dataLayer.push({event:'purchase',ecommerce:{transaction_id:sid,currency:'AUD',value:qty*1495/100,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:qty}]}});
+    }catch(e){}
+  },{once:true});
+})();
+</script>
+<!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NJVHDDVP');</script><!-- End Google Tag Manager -->
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>(function(){try{if(/[?&#](payment|donation|cart)=success/.test(location.search+location.hash)){window.__smPaid=true;}}catch(e){}})();</script>
+
 
 
 <meta name="theme-color" content="#0F2A22">
@@ -14,7 +57,7 @@
 
 
 
-<link rel="icon" href="https://engage.autotorque.ai/objects/quick-uploads/1064/d25294f06750ae52.jpg">
+<link rel="icon" href="https://paymegpt.com/objects/quick-uploads/1064/d25294f06750ae52.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&display=swap" rel="stylesheet">
@@ -35,8 +78,8 @@
  window.smCheckoutAttribution=function(){var x={t:Date.now(),optout:0};try{if(!allowed()){x.optout=1;}else{var z=load();if(!Object.keys(z).length)z=a;var c=cookie('_fbc'),p=cookie('_fbp');if(!z.fbc&&fbc(c))z.fbc=c;if(fbp(p))z.fbp=p;Object.keys(z).forEach(function(k){x[k]=z[k];});}var j=JSON.stringify(x),out='';for(var i=0;i<j.length;i++){out+=('0'+j.charCodeAt(i).toString(16)).slice(-2);}return out;}catch(e){return '';}}; 
 })();
 </script>
-<!-- Meta Pixel Code --><script>if(window.smAttributionAllowed&&window.smAttributionAllowed()){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1744420550588132', (function(){var d={};try{var e=window.__smEm||sessionStorage.getItem('smEm');if(e){d.em=e;}}catch(x){}return d;})()); fbq('track', 'PageView');}</script><!-- End Meta Pixel Code -->
-<script>(function(){if(!window.__smPaid)return;var go=function(){location.replace('https://santamagic.com.au/studio/');};try{var tid='',em='';try{var hs=location.hash||'',hi=hs.indexOf('?');var q=new URLSearchParams(location.search+(hi>=0?'&'+hs.slice(hi+1):''));tid=q.get('session_id')||q.get('sessionId')||'';em=q.get('email')||window.__smEm||sessionStorage.getItem('smEm')||'';}catch(e){}if(/^cs_live_[A-Za-z0-9_]+$/.test(tid)&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(em))){var key='smGaPurchase:'+tid,seen=false;try{seen=!!sessionStorage.getItem(key);if(!seen)sessionStorage.setItem(key,'1');}catch(e){}if(!seen){window.dataLayer=window.dataLayer||[];var qty=1;try{qty=parseInt(sessionStorage.getItem('smQty'),10)||1;}catch(e){}if(qty<1||qty>6)qty=1;var val=Math.round(qty*1495)/100;window.dataLayer.push({event:'purchase',ecommerce:{transaction_id:tid,currency:'AUD',value:val,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:qty}]}});}}}catch(e){}setTimeout(go,2000);})();</script>
+<!-- Meta Pixel Code --><script>if(window.smAttributionAllowed&&window.smAttributionAllowed()){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1744420550588132', (function(){var d={};try{var e=sessionStorage.getItem('smEm');if(e&&!window.smTrackingTestEmail(e)){d.em=e;}}catch(x){}return d;})()); fbq('track', 'PageView');}</script><!-- End Meta Pixel Code -->
+<script>document.dispatchEvent(new Event('smAttributionReady'));</script>
 <style id="sm-dec14">
 .hero .lede{margin-bottom:12px}.sm-offer{font-size:18px;color:var(--gold-hi);font-weight:700;margin:0 0 20px}.sm-offer span{font-weight:400;color:var(--ivory);font-size:16px}
 #order{padding-top:86px}.order-card h2.sm-order-title{font-size:26px;line-height:1.2;color:var(--ink);margin:0 0 6px}.order-card .price{font-size:38px;line-height:1.1}.order-card .price-sub{margin:5px 0 12px}.order-card .btn{margin-top:10px;padding:16px 8px;white-space:normal;line-height:1.25}
@@ -50,12 +93,12 @@
 <meta name="description" content="A personalised video from Santa or Mrs Claus, written with you around their year. Hear the voice before it&#39;s made. A$14.95 per video, everything included." />
 <meta property="og:title" content="Santa Magic | Personalised video messages from Santa and Mrs Claus" />
 <meta property="og:description" content="A personalised video from Santa or Mrs Claus, written with you around their year. Hear the voice before it&#39;s made. A$14.95 per video, everything included." />
-<meta property="og:image" content="https://engage.autotorque.ai/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" />
+<meta property="og:image" content="https://paymegpt.com/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Santa Magic | Personalised video messages from Santa and Mrs Claus" />
 <meta name="twitter:description" content="A personalised video from Santa or Mrs Claus, written with you around their year. Hear the voice before it&#39;s made. A$14.95 per video, everything included." />
-<meta name="twitter:image" content="https://engage.autotorque.ai/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" />
+<meta name="twitter:image" content="https://paymegpt.com/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" />
 <!-- End SEO Meta Tags -->
 <script data-lp-token-hydrate>
 (function(){try{
@@ -409,7 +452,7 @@
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJVHDDVP" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
 <header class="site-head" data-section="header">
  <div class="wrap">
-  <a class="brand" href="https://santamagic.com.au/"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/d25294f06750ae52.jpg" alt="" width="48" height="48"><span>Santa Magic</span></a>
+  <a class="brand" href="https://santamagic.com.au/"><img src="https://paymegpt.com/objects/quick-uploads/1064/d25294f06750ae52.jpg" alt="" width="48" height="48"><span>Santa Magic</span></a>
   <nav class="nav" aria-label="Main">
    <a class="hide-sm" href="#sample">Sample</a>
    <a class="hide-sm" href="#how">How it works</a>
@@ -445,7 +488,7 @@
 
   <div class="screen">
    <div class="screen-frame" id="screen">
-    <img src="https://engage.autotorque.ai/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" alt="Santa in his toy workshop, ready to record" width="1600" height="900">
+    <img src="https://paymegpt.com/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" alt="Santa in his toy workshop, ready to record" width="1600" height="900">
     <button class="play" type="button" data-play aria-label="Play the sample video, Santa's message for Ollie">
      <span class="play-btn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10l9-5z" fill="currentColor"/></svg></span>
      <span class="play-label">Santa's message for Ollie<small>Sample video, 74 seconds, sound on</small></span>
@@ -471,11 +514,11 @@
    <p>Christmas here looks like caravan parks, verandahs and a 35 degree day, and Santa knows it. Tell him about the Christmas you actually have, and he'll talk about it like he's been keeping an eye out all year.</p>
   </div>
   <div class="mosaic">
-   <figure class="m1"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/671ec818ed180862.jpg" alt="A family at a caravan park cheering at a tablet at dusk" loading="lazy"><figcaption>Christmas at the caravan park</figcaption></figure>
-   <figure class="m2"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/e8b8934f26229abb.jpg" alt="Two children in Christmas pyjamas watching a tablet beside the tree" loading="lazy"><figcaption>Christmas Eve, just before bed</figcaption></figure>
-   <figure class="m3"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/ad6a9ae167843c74.jpg" alt="A dad in hi-vis laughing with his daughter in front of a laptop" loading="lazy"><figcaption>Straight home from work</figcaption></figure>
-   <figure class="m4"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/1671487e62c6b003.jpg" alt="Grandparents watching two children cheer at a laptop in a farmhouse kitchen" loading="lazy"><figcaption>Holidays at Nan and Pop's farm</figcaption></figure>
-   <figure class="m5"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/768aa684e5e45b55.jpg" alt="Two dads and their children laughing at a tablet on a deck at dusk" loading="lazy"><figcaption>Out on the deck after dinner</figcaption></figure>
+   <figure class="m1"><img src="https://paymegpt.com/objects/quick-uploads/1064/671ec818ed180862.jpg" alt="A family at a caravan park cheering at a tablet at dusk" loading="lazy"><figcaption>Christmas at the caravan park</figcaption></figure>
+   <figure class="m2"><img src="https://paymegpt.com/objects/quick-uploads/1064/e8b8934f26229abb.jpg" alt="Two children in Christmas pyjamas watching a tablet beside the tree" loading="lazy"><figcaption>Christmas Eve, just before bed</figcaption></figure>
+   <figure class="m3"><img src="https://paymegpt.com/objects/quick-uploads/1064/ad6a9ae167843c74.jpg" alt="A dad in hi-vis laughing with his daughter in front of a laptop" loading="lazy"><figcaption>Straight home from work</figcaption></figure>
+   <figure class="m4"><img src="https://paymegpt.com/objects/quick-uploads/1064/1671487e62c6b003.jpg" alt="Grandparents watching two children cheer at a laptop in a farmhouse kitchen" loading="lazy"><figcaption>Holidays at Nan and Pop's farm</figcaption></figure>
+   <figure class="m5"><img src="https://paymegpt.com/objects/quick-uploads/1064/768aa684e5e45b55.jpg" alt="Two dads and their children laughing at a tablet on a deck at dusk" loading="lazy"><figcaption>Out on the deck after dinner</figcaption></figure>
   </div>
  </div>
 </section>
@@ -546,31 +589,31 @@
   </div>
   <div class="cast">
    <figure>
-    <div class="arch"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" alt="Santa in his toy workshop" loading="lazy"></div>
+    <div class="arch"><img src="https://paymegpt.com/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" alt="Santa in his toy workshop" loading="lazy"></div>
     <figcaption><h3>Toy Workshop Santa</h3><p>Surrounded by the elves' handiwork, a week before the big night.</p></figcaption>
    </figure>
    <figure>
-    <div class="arch"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/6d64d895d60b271a.jpg" alt="Santa in his favourite chair at the North Pole" loading="lazy"></div>
+    <div class="arch"><img src="https://paymegpt.com/objects/quick-uploads/1064/6d64d895d60b271a.jpg" alt="Santa in his favourite chair at the North Pole" loading="lazy"></div>
     <figcaption><h3>North Pole Santa</h3><p>Settled in his favourite chair at the North Pole, with time for a proper chat.</p></figcaption>
    </figure>
    <figure>
-    <div class="arch"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/96bac57574fa93f5.jpg" alt="Mrs Claus" loading="lazy"></div>
+    <div class="arch"><img src="https://paymegpt.com/objects/quick-uploads/1064/96bac57574fa93f5.jpg" alt="Mrs Claus" loading="lazy"></div>
     <figcaption><h3>Mrs Claus</h3><p>With a warm smile and the latest news from the North Pole.</p></figcaption>
    </figure>
   </div>
 <div class="voices-home" aria-label="Voice samples">
  <p class="cast-note">Want to hear them first? Tap a voice to play a short sample.</p>
  <div class="vh-group"><span class="vh-label">Santa</span>
-  <button type="button" class="vh" aria-pressed="false" data-src="https://engage.autotorque.ai/objects/quick-uploads/1064/7ba777ae160198c1.mp3">Voice 1</button>
-  <button type="button" class="vh" aria-pressed="false" data-src="https://engage.autotorque.ai/objects/quick-uploads/1064/a6d1ab0608618587.mp3">Voice 2</button>
-  <button type="button" class="vh" aria-pressed="false" data-src="https://engage.autotorque.ai/objects/quick-uploads/1064/9954ec72fadd1851.mp3">Voice 3</button>
-  <button type="button" class="vh" aria-pressed="false" data-src="https://engage.autotorque.ai/objects/quick-uploads/1064/7d90704d0e188a1c.mp3">Voice 4</button>
-  <button type="button" class="vh" aria-pressed="false" data-src="https://engage.autotorque.ai/objects/quick-uploads/1064/006f39576724e754.mp3">Voice 5</button>
+  <button type="button" class="vh" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/7ba777ae160198c1.mp3">Voice 1</button>
+  <button type="button" class="vh" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/a6d1ab0608618587.mp3">Voice 2</button>
+  <button type="button" class="vh" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/9954ec72fadd1851.mp3">Voice 3</button>
+  <button type="button" class="vh" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/7d90704d0e188a1c.mp3">Voice 4</button>
+  <button type="button" class="vh" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/006f39576724e754.mp3">Voice 5</button>
  </div>
  <div class="vh-group"><span class="vh-label">Mrs Claus</span>
-  <button type="button" class="vh" aria-pressed="false" data-src="https://engage.autotorque.ai/objects/quick-uploads/1064/4fd5d4c94db102f4.mp3">Voice 1</button>
-  <button type="button" class="vh" aria-pressed="false" data-src="https://engage.autotorque.ai/objects/quick-uploads/1064/d63925c1336a4f1e.mp3">Voice 2</button>
-  <button type="button" class="vh" aria-pressed="false" data-src="https://engage.autotorque.ai/objects/quick-uploads/1064/01ba85094220d1d2.mp3">Voice 3</button>
+  <button type="button" class="vh" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/4fd5d4c94db102f4.mp3">Voice 1</button>
+  <button type="button" class="vh" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/d63925c1336a4f1e.mp3">Voice 2</button>
+  <button type="button" class="vh" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/01ba85094220d1d2.mp3">Voice 3</button>
  </div>
 </div>
   <div class="cta-row"><a class="btn btn-ivory" href="#order">Choose who visits them</a></div>
@@ -584,9 +627,9 @@
    <p>Most videos are for children, but Santa is happy to visit anyone who needs a little Christmas.</p>
   </div>
   <div class="who-grid">
-   <article class="who-card"><div class="ph"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/01361fa03d2e2cf5.jpg" alt="A girl in her school uniform laughing at a laptop" loading="lazy"></div><div class="tx"><h3>Children</h3><p>Their name, their year, their wishes. The one they'll ask to watch again tomorrow.</p></div></article>
-   <article class="who-card"><div class="ph"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/246ec3ad3c596b6b.jpg" alt="Grandparents smiling as their grandchildren cheer at a tablet" loading="lazy"></div><div class="tx"><h3>Grandparents and family</h3><p>A message for Nan and Pop, or one the whole family watches together on Christmas Day.</p></div></article>
-   <article class="who-card"><div class="ph"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/1b89af810f537964.jpg" alt="Two teenage boys laughing at a laptop in a bedroom" loading="lazy"></div><div class="tx"><h3>Friends and co-workers</h3><p>A warm, funny message for a best mate, a big kid, or the office Kris Kringle.</p></div></article>
+   <article class="who-card"><div class="ph"><img src="https://paymegpt.com/objects/quick-uploads/1064/01361fa03d2e2cf5.jpg" alt="A girl in her school uniform laughing at a laptop" loading="lazy"></div><div class="tx"><h3>Children</h3><p>Their name, their year, their wishes. The one they'll ask to watch again tomorrow.</p></div></article>
+   <article class="who-card"><div class="ph"><img src="https://paymegpt.com/objects/quick-uploads/1064/246ec3ad3c596b6b.jpg" alt="Grandparents smiling as their grandchildren cheer at a tablet" loading="lazy"></div><div class="tx"><h3>Grandparents and family</h3><p>A message for Nan and Pop, or one the whole family watches together on Christmas Day.</p></div></article>
+   <article class="who-card"><div class="ph"><img src="https://paymegpt.com/objects/quick-uploads/1064/1b89af810f537964.jpg" alt="Two teenage boys laughing at a laptop in a bedroom" loading="lazy"></div><div class="tx"><h3>Friends and co-workers</h3><p>A warm, funny message for a best mate, a big kid, or the office Kris Kringle.</p></div></article>
   </div>
   <div class="cta-row"><p>Someone on your list who'd love this? <a class="text-cta" href="#order">Make one just for them</a></p></div>
  </div>
@@ -611,7 +654,7 @@
 </section>
 
 <section class="band" data-section="band">
- <div class="ph"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/8b56698e408c1127.jpg" alt="A family laughing together on the couch as they watch a tablet" loading="lazy"></div>
+ <div class="ph"><img src="https://paymegpt.com/objects/quick-uploads/1064/8b56698e408c1127.jpg" alt="A family laughing together on the couch as they watch a tablet" loading="lazy"></div>
  <div class="tx">
   <h2>Ten minutes of your time. A moment they'll replay all summer.</h2>
   <p>Download your video and keep it. Play it on the TV on Christmas morning, send it to the grandparents, and watch it again next year.</p>
@@ -641,7 +684,9 @@
    <div class="price">A$14.95</div>
    <p class="price-sub">per video, including GST. No extra charges.</p>
    <p class="for-note" id="forNote" role="status"></p>
-   <form id="buyForm" novalidate>
+   <p id="checkoutStatus" role="status" hidden></p>
+   <noscript><p>Secure ordering needs JavaScript. For help, email <a href="mailto:support@santamagic.com.au">support@santamagic.com.au</a>.</p></noscript>
+   <form id="buyForm" method="post" novalidate>
     <label for="qty">How many videos?</label>
     <select id="qty" name="qty"><option value="1">1 video</option><option value="2">2 videos</option><option value="3">3 videos</option><option value="4">4 videos</option><option value="5">5 videos</option><option value="6">6 videos</option></select>
     <p class="fine" style="text-align:left;margin:6px 0 0">One video per person. Up to 6 in one order.</p>
@@ -654,11 +699,11 @@
     <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
     <p class="fine" style="text-align:left;margin:6px 0 0">If you don't finish checking out, we'll send you one reminder email. You can unsubscribe at any time.</p>
     <p class="total" id="total" aria-live="polite">Total: A$14.95</p>
-    <button class="btn btn-red" type="submit" id="buyBtn">Continue to secure payment</button>
+    <button class="btn btn-red" type="submit" id="buyBtn" disabled>Continue to secure payment</button>
     <p class="err" id="err" role="alert">Enter a valid email address. Your order code is sent there.</p>
     <p class="fine" style="color:var(--ink);font-weight:600;margin-top:16px">After payment, check your email to personalise the script and hear the voice before you approve your video.</p>
     <p class="fine">If something goes wrong on our side, we’ll remake your video or refund you. <a href="https://santamagic.com.au/terms/">See terms</a>.</p>
-    <p class="fine">Secure payment by Stripe. By paying you agree to our <a href="https://santamagic.com.au/terms/">Terms</a> and <a href="https://santamagic.com.au/privacy/">Privacy Policy</a>.</p>
+    <p class="fine">Secure payment by Stripe. <a href="mailto:support@santamagic.com.au">Need help?</a> By paying you agree to our <a href="https://santamagic.com.au/terms/">Terms</a> and <a href="https://santamagic.com.au/privacy/">Privacy Policy</a>.</p>
    </form>
   </div>
  </div>
@@ -689,7 +734,7 @@
 <footer class="site-foot" data-section="footer">
  <div class="wrap">
   <div class="foot-grid">
-   <a class="brand" href="https://santamagic.com.au/"><img src="https://engage.autotorque.ai/objects/quick-uploads/1064/d25294f06750ae52.jpg" alt="" width="48" height="48"><span>Santa Magic</span></a>
+   <a class="brand" href="https://santamagic.com.au/"><img src="https://paymegpt.com/objects/quick-uploads/1064/d25294f06750ae52.jpg" alt="" width="48" height="48"><span>Santa Magic</span></a>
    <nav aria-label="Footer"><a href="https://santamagic.com.au/studio/">Already ordered? Open the Studio</a><a href="https://santamagic.com.au/terms/">Terms</a><a href="https://santamagic.com.au/privacy/">Privacy</a><a href="mailto:support@santamagic.com.au">support@santamagic.com.au</a></nav>
   </div>
   <div class="foot-small"><span>Santa Magic is an Australian business. Videos are created with AI from scripts you approve.</span><span>Prices are in Australian dollars and include GST.</span></div>
@@ -715,7 +760,7 @@
   try{var v0=document.getElementById('vn0');if(v0&&(!v0.value||v0.getAttribute('data-hero')==='1')){v0.value=n.slice(0,30);v0.setAttribute('data-hero',n?'1':'0');}}catch(x){}
  });
 
- var SRC='https://engage.autotorque.ai/objects/quick-uploads/1064/e8d8b6ad58d39778.mp4',screen=document.getElementById('screen'),started=false;
+ var SRC='https://paymegpt.com/objects/quick-uploads/1064/e8d8b6ad58d39778.mp4',screen=document.getElementById('screen'),started=false;
  function playSample(){
   if(!started){
    started=true;
@@ -723,7 +768,7 @@
    v.addEventListener('playing',function(){smMeasure('sm_sample_play');});
    v.addEventListener('timeupdate',function(){if(v.duration>0&&v.currentTime>=v.duration/2)smMeasure('sm_sample_halfway');});
    v.src=SRC;v.controls=true;v.playsInline=true;v.preload='auto';
-   v.poster='https://engage.autotorque.ai/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg';
+   v.poster='https://paymegpt.com/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg';
    v.setAttribute('aria-label',"Sample video: Santa's message for Ollie");
    screen.innerHTML='';screen.appendChild(v);
    var p=v.play();if(p&&p.catch){p.catch(function(){});}
@@ -755,23 +800,44 @@ form.addEventListener('submit',function(e){
  var v=email.value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent='Enter a valid email address. Your order code is sent there.';err.classList.add('show');email.focus();return;}
  err.classList.remove('show');
- if(typeof window.__processDonation!=='function'){reset('Payment is still loading. Please try again in a moment.');smMeasure('sm_checkout_unavailable');return;}
+ if(!window.fetch||!window.AbortController){reset('Payment is still loading. Please try again in a moment.');smMeasure('sm_checkout_unavailable');return;}
  var q=qtyNow(),amount=Math.round(q*PRICE_C)/100,names=[].map.call(namesBox.querySelectorAll('input'),function(i){return clean(i.value);});
  var named=names.filter(function(n){return n;}),miss=q-named.length,pn;
  if(q===1){pn='Santa Magic personalised video'+(named[0]?' for '+named[0]:'');}
  else{pn=q+' Santa Magic personalised videos'+(named.length?' for '+(miss?named.join(', ')+' and '+miss+' more':joinNames(named)):'');}
  var pd=(q===1?'Up to 90 seconds, written with you.':'One video for each person, up to 90 seconds each and written with you. A$14.95 per video.')+' You read every word and hear the voice before anything is made, then it arrives by email within 15 minutes of approving.';
- try{var smEm=String(v).trim().toLowerCase();sessionStorage.setItem('smEm',smEm);if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(smEm))){fbq('init','1744420550588132',{em:smEm});}}catch(x){}  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
+ try{var smEm=String(v).trim().toLowerCase();if(window.smAttributionAllowed&&window.smAttributionAllowed())sessionStorage.setItem('smEm',smEm);if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(smEm))){fbq('init','1744420550588132',{em:smEm});}}catch(x){}  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
  try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(v))){fbq('track','InitiateCheckout',{value:amount,currency:'AUD'});}}catch(x){}
- try{var RW='https://engage.autotorque.ai/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|'),checkout_attr:(window.smCheckoutAttribution?window.smCheckoutAttribution():'')}});if(navigator.sendBeacon){navigator.sendBeacon(RW,rb);}else{fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
+ try{var RW='https://paymegpt.com/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|'),checkout_attr:(window.smCheckoutAttribution?window.smCheckoutAttribution():'')}});if(!navigator.sendBeacon||!navigator.sendBeacon(RW,rb)){fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
  btn.disabled=true;btn.textContent='Opening secure checkout';
- try{
-  if(typeof window.__processDonation!=='function'){throw new Error('not ready');}
-  var p=window.__processDonation({amount:amount,email:v,name:document.getElementById('name').value.trim(),productName:pn,productDescription:pd});
-  if(p&&p.catch){p.catch(function(){reset('Checkout did not open. Please try again.');});}
- }catch(x){reset('Checkout did not open. Please try again.');}
- setTimeout(function(){reset();},10000);
+ var controller=new AbortController();
+ var timer=setTimeout(function(){controller.abort();},20000);
+ var order={email:v,name:document.getElementById('name').value.trim(),phone:'',amountCents:q*PRICE_C,message:'',productName:pn,productDescription:pd,quantity:1,locale:navigator.language||'en-AU',
+   successUrl:'https://santamagic.com.au/?donation=success&session_id={CHECKOUT_SESSION_ID}',
+   cancelUrl:'https://santamagic.com.au/?donation=cancelled#order'};
+ fetch('https://paymegpt.com/api/landing-pages/public/L7KshsF2Ac/donation/checkout',{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order),signal:controller.signal
+ }).then(function(r){
+   if(!r.ok)throw new Error('Checkout unavailable');
+   return r.json();
+ }).then(function(d){
+   var url=new URL(d.checkoutUrl);
+   if(url.origin!=='https://checkout.stripe.com'||url.username||url.password)throw new Error('Invalid payment destination');
+   clearTimeout(timer);
+   location.assign(url.href);
+ }).catch(function(){
+   clearTimeout(timer);
+   try{sessionStorage.removeItem('smEm');}catch(e){}
+   reset('Secure checkout didn’t open. Please try again or email support@santamagic.com.au.');
+ });
 });
+btn.disabled=false;
+window.addEventListener('pageshow',function(e){if(e.persisted)reset();});
+if(window.smCancelled){
+ var note=document.getElementById('checkoutStatus');
+ note.hidden=false;
+ note.textContent='Checkout was cancelled. You can review your order and try again below.';
+}
 function reset(msg){btn.disabled=false;btn.textContent=btnLabel();if(msg){smMeasure('sm_checkout_error');err.textContent=msg;err.classList.add('show');}}
 })();
 </script>
