@@ -17,6 +17,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&display=swap" rel="stylesheet">
 
+<style id="sm-concierge">
+#ultra-fast-widget-bubble-2686379,#ultra-fast-widget-popup-2686379{animation:none!important}
+#ultra-fast-widget-bubble-2686379:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #17402F!important}
+body:has(#buyForm:focus-within) #ultra-fast-widget-popup-2686379{display:none!important}
+body:has(#donation-success-overlay) [id^="ultra-fast-widget-"]{display:none!important}
+@media(max-width:700px){#ultra-fast-widget-bubble-2686379{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:16px!important}#ultra-fast-widget-popup-2686379{max-width:calc(100vw - 40px)!important;bottom:calc(92px + env(safe-area-inset-bottom))!important}}
+</style>
 
 <!-- SEO Meta Tags -->
 <title>Privacy policy | Santa Magic</title>
@@ -458,7 +465,6 @@
   <div class="foot-small"><span>Santa Magic is an Australian business. Videos are created with AI from scripts you approve.</span><span>Prices are in Australian dollars and include GST.</span></div>
  </div>
 </footer>
-
 
 <script>
 (function(){
