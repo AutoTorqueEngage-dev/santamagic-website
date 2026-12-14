@@ -35,11 +35,12 @@
     try{
       var em=sessionStorage.getItem('smEm')||'',qty=parseInt(sessionStorage.getItem('smQty'),10)||1;
       sessionStorage.removeItem('smEm');sessionStorage.removeItem('smQty');
-      if(!/^cs_live_/.test(sid)||!window.smAttributionAllowed()||window.smTrackingTestEmail(em))return;
+      if(!/^cs_live_/.test(sid)||!window.smAttributionAllowed())return;
       if(qty<1||qty>6)qty=1;
       var key='smGaPurchase:'+sid;
       if(sessionStorage.getItem(key))return;
       sessionStorage.setItem(key,'1');
+      if(window.smTrackingTestEmail(em))return;
       window.dataLayer=window.dataLayer||[];
       window.dataLayer.push({event:'purchase',ecommerce:{transaction_id:sid,currency:'AUD',value:qty*1495/100,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:qty}]}});
     }catch(e){}
