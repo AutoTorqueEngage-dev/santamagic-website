@@ -95,6 +95,17 @@ body:has(#buyForm:focus-within) #ultra-fast-widget-popup-2686379{display:none!im
 body:has(#donation-success-overlay) [id^="ultra-fast-widget-"]{display:none!important}
 @media(max-width:700px){#ultra-fast-widget-bubble-2686379{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:16px!important}#ultra-fast-widget-popup-2686379{max-width:calc(100vw - 40px)!important;bottom:calc(92px + env(safe-area-inset-bottom))!important}}
 </style>
+<style id="sm-proactive-v1">
+#smPro{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:2147483000;max-width:min(320px,calc(100vw - 32px));background:#FFF8EC;color:#221915;border-radius:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);padding:16px 42px 14px 16px;font:15px/1.45 Figtree,system-ui,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+#smPro.show{opacity:1;transform:none}
+#smPro p{margin:0 0 10px}
+#smPro .sp-go{display:inline-flex;align-items:center;border:0;border-radius:999px;background:#A3131F;color:#FFF8EC;font:600 14px/1 Figtree,system-ui,sans-serif;padding:11px 16px;cursor:pointer}
+#smPro .sp-go:hover{background:#7E0E18}
+#smPro .sp-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;color:#6B5F57;font-size:22px;line-height:1;cursor:pointer;border-radius:50%}
+#smPro .sp-x:hover{background:rgba(0,0,0,.06)}
+body:has(#buyForm:focus-within) #smPro{display:none!important}
+@media (prefers-reduced-motion:reduce){#smPro{transition:none}}
+</style>
 
 <!-- SEO Meta Tags -->
 <title>Santa Magic | Personalised video messages from Santa and Mrs Claus</title>
@@ -889,6 +900,58 @@ function reset(msg){btn.disabled=false;btn.textContent=btnLabel();if(msg){smMeas
   var observer=new MutationObserver(prepare);
   observer.observe(document.body,{childList:true});
   setTimeout(function(){observer.disconnect();},30000);
+})();
+</script>
+<script id="sm-proactive-v1-js">
+(function(){
+ var ID='2686379',KEY='smProV1',mem=null,shown=false,el=null,t0=Date.now(),played=false,orderOn=false,orderTimer=null;
+ var MSG={
+  cancel:{t:"Checkout didn't go through? I can help with payment options or any questions before you try again.",b:'Get help'},
+  sample:{t:"That's Ollie's video. Yours is written around their name and the little moments from their year. Any questions before you start?",b:'Ask a question'},
+  order:{t:"Questions before you order? Ask me about payment, delivery or doing one for each child.",b:'Ask a question'},
+  browse:{t:"Wondering how it works? I can answer anything about price, timing or ordering for a few kids.",b:'Ask a question'}
+ };
+ function seen(){if(mem)return mem;try{return sessionStorage.getItem(KEY);}catch(e){return null;}}
+ function mark(v){mem=v;try{sessionStorage.setItem(KEY,v);}catch(e){}}
+ function bubble(){return document.getElementById('ultra-fast-widget-bubble-'+ID);}
+ function chatOpen(){var p=document.getElementById('ultra-fast-widget-popup-'+ID);if(!p)return false;try{var s=getComputedStyle(p);return s.display!=='none'&&s.visibility!=='hidden'&&p.offsetHeight>120;}catch(e){return false;}}
+ function push(ev,trig){try{if(window.smAttributionAllowed&&!window.smAttributionAllowed())return;window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:ev,sm_proactive:trig});}catch(e){}}
+ function hide(){if(el){el.remove();el=null;}}
+ function canShow(){
+  if(shown||window.__smPaid||seen())return false;
+  var b=bubble();if(!b||!b.getClientRects().length)return false;
+  if(chatOpen()){mark('open');return false;}
+  var a=document.activeElement;if(a&&a.closest&&a.closest('#buyForm'))return false;
+  return true;
+ }
+ function show(trig){
+  if(!canShow())return;
+  shown=true;mark(trig);
+  var m=MSG[trig];el=document.createElement('div');el.id='smPro';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+  var p=document.createElement('p');p.textContent=m.t;
+  var go=document.createElement('button');go.type='button';go.className='sp-go';go.textContent=m.b;
+  var x=document.createElement('button');x.type='button';x.className='sp-x';x.setAttribute('aria-label','Close');x.textContent='×';
+  el.appendChild(p);el.appendChild(go);el.appendChild(x);document.body.appendChild(el);
+  requestAnimationFrame(function(){if(el)el.classList.add('show');});
+  push('sm_proactive_shown',trig);
+  go.addEventListener('click',function(){push('sm_proactive_click',trig);hide();var b=bubble();if(b)b.click();});
+  x.addEventListener('click',function(){push('sm_proactive_dismiss',trig);hide();});
+  setTimeout(hide,45000);
+ }
+ document.addEventListener('click',function(e){var b=bubble();if(b&&b.contains(e.target)){mark('open');hide();}},true);
+ var form=document.getElementById('buyForm');if(form){form.addEventListener('submit',function(){mark('checkout');hide();});}
+ if(window.smCancelled){setTimeout(function(){show('cancel');},5000);}
+ document.addEventListener('play',function(e){if(e.target&&e.target.tagName==='VIDEO')played=true;},true);
+ document.addEventListener('pause',function(e){var v=e.target;if(!v||v.tagName!=='VIDEO'||!v.closest||!v.closest('#screen'))return;if(v.duration>0&&v.currentTime>=v.duration/2){setTimeout(function(){show('sample');},1500);}},true);
+ var order=document.getElementById('order'),hero=document.getElementById('sample');
+ if(order&&'IntersectionObserver' in window){
+  new IntersectionObserver(function(en){orderOn=en[0].isIntersecting;if(orderOn){if(!orderTimer)orderTimer=setTimeout(function(){orderTimer=null;if(orderOn)show('order');},30000);}else if(orderTimer){clearTimeout(orderTimer);orderTimer=null;}},{threshold:0.15}).observe(order);
+ }
+ var iv=setInterval(function(){
+  if(shown||seen()){clearInterval(iv);return;}
+  var past=hero?window.scrollY>hero.offsetHeight:window.scrollY>600;
+  if(Date.now()-t0>=40000&&past&&!played&&!orderOn){clearInterval(iv);show('browse');}
+ },5000);
 })();
 </script>
 <script src="https://paymegpt.com/widget.js" data-widget="2686379" async></script>
