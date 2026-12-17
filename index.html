@@ -3,6 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin">
+<script id="sm-guard-v2">(function(){
+'use strict';
+var key='smCheckoutGuard2026v2',day=86400000,now=Date.now;
+function read(){
+ try{var s=JSON.parse(localStorage.getItem(key)||'null');if(s&&typeof s.salt==='string'&&Array.isArray(s.items)){var count=s.items.length;s.items=s.items.filter(function(x){return x&&x.until>now()&&Array.isArray(x.names);}).slice(-12);if(count!==s.items.length){if(s.items.length)persist(s);else localStorage.removeItem(key);}return s;}}catch(e){}
+ return {salt:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),items:[]};
+}
+function persist(s){try{localStorage.setItem(key,JSON.stringify(s));}catch(e){}}
+async function digest(v){
+ var bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
+ return Array.from(new Uint8Array(bytes),function(x){return x.toString(16).padStart(2,'0');}).join('');
+}
+function normal(t){return String(t||'').trim().toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ');}
+async function keys(s,email,names){
+ return Promise.all(names.map(function(name){return digest(s.salt+'|'+normal(email)+'|'+normal(name));}));
+}
+async function remember(url,email,names){
+ try{var match=new URL(url).pathname.match(/\/(cs_live_[a-zA-Z0-9_]+)$/);
+ if(!match)return;
+ var s=read(),id=await digest(s.salt+'|'+match[1]),n=await keys(s,email,names);
+ s.items.push({id:id,names:n,paid:false,until:now()+day});persist(s);}catch(e){}
+}
+async function paid(sid){
+ try{if(!/^cs_live_/.test(sid))return;
+ var s=read(),id=await digest(s.salt+'|'+sid),found=s.items.find(function(item){return item.id===id;});
+ if(found){found.paid=true;found.until=now()+7*day;persist(s);}}catch(e){}
+}
+async function match(email,names){
+ try{var s=read();if(!s.items.length)return null;
+ var hashes=await keys(s,email,names);
+ for(var i=s.items.length-1;i>=0;i--){
+ var item=s.items[i];if(!item.paid)continue;
+ var index=hashes.findIndex(function(hash){return item.names.indexOf(hash)>=0;});
+ if(index!==-1)return {name:names[index]||'',paid:true};
+ }
+ return null;
+ }catch(e){return null;}
+}
+try{if(localStorage.getItem(key))read();}catch(e){}
+window.smOrderGuard={match:match,remember:remember,paid:paid};
+})();</script>
 <script id="sm-start">
 (function(){
   var u=new URL(location.href), query=u.searchParams;
@@ -23,6 +64,7 @@
   window.smCancelled=cancelled;
   if(!success){try{sessionStorage.removeItem('smEm');}catch(e){}return;}
   window.__smPaid=true;
+  if(window.smOrderGuard)window.smOrderGuard.paid(sid);
   fetch('https://paymegpt.com/api/landing-pages/public/L7KshsF2Ac/checkout/confirm',{
     method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
     body:JSON.stringify({sessionId:sid})
@@ -138,7 +180,15 @@ body:has(#donation-success-overlay) [id^="ultra-fast-widget-"]{display:none!impo
 body:has(#buyForm:focus-within) #smPro{display:none!important}
 @media (prefers-reduced-motion:reduce){#smPro{transition:none}}
 </style>
-
+<style id="sm-guard-style">
+#buyForm .sm-existing{font-size:15px;line-height:1.45;margin:0 0 16px;text-align:left;color:var(--ink)}
+.sm-existing a,#smSeparate{font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--red)}
+#smRepeat{position:fixed;inset:0;margin:auto;width:min(92vw,435px);max-height:90dvh;overflow:auto;padding:26px 22px 15px;background:#fffaf1;color:#152f29;border:1px solid #d7c79e;border-radius:20px;text-align:left;box-shadow:0 22px 70px #0004}
+#smRepeat::backdrop{background:#0c231fcc}#smRepeat h2{font-size:26px;line-height:1.2;color:#14342c}
+#smRepeat p{line-height:1.5;font-size:16px;margin:14px 0 20px;color:#203c34;overflow-wrap:anywhere}
+#smRepeat a.btn,#smRepeat button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;line-height:1.25;font-size:16px;text-align:center;margin:5px 0}
+#smRepeat button{background:transparent;cursor:pointer;font-family:inherit;border:0;padding:10px}#smReview{color:#445b53}
+</style>
 <!-- SEO Meta Tags -->
 <title>Santa Magic | Personalised video messages from Santa and Mrs Claus</title>
 <meta name="description" content="A personalised video from Santa or Mrs Claus, written with you around their year. Hear the voice before it&#39;s made. A$14.95 per video, everything included." />
@@ -751,6 +801,14 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
     <p class="fine" style="text-align:left;margin:6px 0 0">If you don’t finish checkout, we’ll send one reminder after 30 minutes. You can unsubscribe at any time.</p>
     <label for="smFinalOpt" style="display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:400;line-height:1.4;margin:10px 0 12px;text-transform:none;letter-spacing:normal"><input type="checkbox" id="smFinalOpt" autocomplete="off" style="appearance:auto;-webkit-appearance:checkbox;width:17px;height:17px;min-height:0;flex:0 0 17px;margin:2px 0 0;padding:0;accent-color:#17402f"><span>Send me one final email after 24 hours if I haven’t paid.</span></label>
     <p class="total" id="total" aria-live="polite">Total: A$14.95</p>
+    <p class="sm-existing">Already paid? <a href="https://santamagic.com.au/studio/">Continue an existing order</a> to edit your message before recording. No extra payment needed.</p>
+    <dialog id="smRepeat" aria-labelledby="smRepeatTitle" aria-describedby="smRepeatText">
+     <h2 id="smRepeatTitle">Already ordered?</h2>
+     <p id="smRepeatText"></p>
+     <a class="btn btn-red" href="https://santamagic.com.au/studio/" autofocus>Continue existing order</a>
+     <button type="button" id="smSeparate">Buy another video</button>
+     <button type="button" id="smReview">Back to my details</button>
+    </dialog>
     <button class="btn btn-red" type="submit" id="buyBtn" disabled>Continue to secure payment</button>
     <p class="err" id="err" role="alert">Enter a valid email address. Your order code is sent there.</p>
     <p class="fine" style="color:var(--ink);font-weight:600;margin-top:16px">After payment, check your email to personalise the script and hear the voice before you approve your video.</p>
@@ -846,14 +904,33 @@ addBtn.addEventListener('click',function(){var q=qtyNow();if(q<6){sel.value=Stri
 try{var pq=parseInt(new URLSearchParams(location.search).get('q'),10);if(pq>=1&&pq<=6){sel.value=String(pq);}}catch(e){}
 sel.addEventListener('change',buildNames);buildNames();
 form.addEventListener('input',function(){smMeasure('sm_form_started');});
-form.addEventListener('submit',function(e){
+var pending=false;
+async function checkDuplicate(v,names,q){
+ if(!window.smOrderGuard)return true;
+ var info=await Promise.race([window.smOrderGuard.match(v,names),new Promise(function(resolve){setTimeout(function(){resolve(null);},900);})]);
+ if(!info)return true;
+ var box=document.getElementById('smRepeat'),more=document.getElementById('smSeparate'),review=document.getElementById('smReview');
+ var note='It looks like you recently ordered a video'+(info.name?' for '+info.name:'')+' on this device. If you want to finish or edit a message before recording, open the Studio with your order code. You don’t need to pay again.';
+ if(!box||typeof box.showModal!=='function'){if(window.confirm(note+' Press OK to open the Studio, or Cancel to review your purchase.')){location.assign('https://santamagic.com.au/studio/');return false;}return window.confirm('Continue with a separate purchase of A$'+money(q)+'?');}
+ document.getElementById('smRepeatText').textContent=note;
+ more.textContent=(q===1?'Buy another video':'Buy '+q+' new videos')+' – A$'+money(q);
+ return new Promise(function(resolve){
+ box.returnValue='';more.onclick=function(){box.close('separate');};review.onclick=function(){box.close('review');};
+ box.onclose=function(){resolve(box.returnValue==='separate');};box.showModal();
+ });
+}
+form.addEventListener('submit',async function(e){
  e.preventDefault();
- if(btn.disabled)return;
+ if(btn.disabled||pending)return;
  var v=email.value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent='Enter a valid email address. Your order code is sent there.';err.classList.add('show');email.focus();return;}
  err.classList.remove('show');
  if(!window.fetch||!window.AbortController){reset('Payment is still loading. Please try again in a moment.');smMeasure('sm_checkout_unavailable');return;}
  var q=qtyNow(),amount=Math.round(q*PRICE_C)/100,names=[].map.call(namesBox.querySelectorAll('input'),function(i){return clean(i.value);});
+ pending=true;
+ var proceed=false;
+ try{proceed=await checkDuplicate(v,names,q);}catch(problem){err.textContent='Please check your order details and try again.';err.classList.add('show');}finally{pending=false;}
+ if(!proceed||btn.disabled||email.value.trim()!==v||q!==qtyNow()||JSON.stringify(names)!==JSON.stringify([].map.call(namesBox.querySelectorAll('input'),function(i){return clean(i.value);})))return;
  var named=names.filter(function(n){return n;}),miss=q-named.length,pn;
  if(q===1){pn='Santa Magic personalised video'+(named[0]?' for '+named[0]:'');}
  else{pn=q+' Santa Magic personalised videos'+(named.length?' for '+(miss?named.join(', ')+' and '+miss+' more':joinNames(named)):'');}
@@ -872,10 +949,11 @@ form.addEventListener('submit',function(e){
  }).then(function(r){
    if(!r.ok)throw new Error('Checkout unavailable');
    return r.json();
- }).then(function(d){
+ }).then(async function(d){
    var url=new URL(d.checkoutUrl);
    if(url.origin!=='https://checkout.stripe.com'||url.username||url.password)throw new Error('Invalid payment destination');
    clearTimeout(timer);
+   if(window.smOrderGuard)await Promise.race([window.smOrderGuard.remember(url.href,v,names),new Promise(function(done){setTimeout(done,900);})]);
    var forwarded=false;
    function forward(token){
      if(forwarded)return;forwarded=true;
