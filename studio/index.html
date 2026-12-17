@@ -4,7 +4,7 @@
 <meta name="referrer" content="strict-origin">
 <!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NJVHDDVP');</script><!-- End Google Tag Manager -->
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow">
 
 
@@ -14,11 +14,32 @@
 
 
 <link rel="icon" href="https://paymegpt.com/objects/quick-uploads/1064/d25294f06750ae52.jpg">
+<link rel="preconnect" href="https://paymegpt.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&display=swap" rel="stylesheet">
 
 <!-- Meta Pixel Code --><script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1744420550588132'); fbq('track', 'PageView');</script><noscript> <img height="1" width="1" src="https://www.facebook.com/tr?id=1744420550588132&ev=PageView&noscript=1"/></noscript><!-- End Meta Pixel Code -->
+<style id="sm-studio-mobile-v3">
+#smChat,#smVoices{scroll-margin-top:82px}
+.sm-tools,.sm-back{display:none}
+.sm-guide{margin:0;padding:10px 18px;color:var(--night);font-size:14px;line-height:1.45;background:var(--ivory);border-bottom:1px solid var(--line)}
+.sm-guide a,.sm-back,.sm-tools a{color:var(--red);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:1060px),(max-height:560px) and (pointer:coarse){
+.site-head{position:static}.site-head .wrap{min-height:50px}.brand img{width:32px;height:32px}
+#smChat,#smVoices{scroll-margin-top:6px}
+.studio-hero{padding:10px 0 12px}.studio-hero h1{font-size:23px;line-height:1.2}.studio-hero .lede{display:none}
+.path{display:none}.studio{display:block;padding:10px 10px 42px}
+.chat{border-radius:16px;position:relative;top:auto;box-shadow:0 0 0 1px var(--line),0 12px 30px -20px #163c2f55}
+.chat::before{height:4px}.chat .chat-note{font-size:13px;line-height:1.4;padding:9px 12px}
+.sm-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 14px;font-size:14px;background:var(--paper)}.sm-tools a,.sm-back{display:inline-flex;min-height:44px;align-items:center}
+.sm-guide{font-size:14px;line-height:1.35;padding:8px 12px}.sm-guide .sm-desktop{display:none}
+.chat iframe{height:calc(100vh - 243px);height:clamp(300px,calc(var(--sm-vh,100dvh) - 243px - env(safe-area-inset-bottom)),780px);width:100%;min-height:0}
+.side{margin:28px 9px 0}.sm-back{margin-top:8px}.sm-typing .chat iframe{height:calc(var(--sm-vh,100dvh) - 8px - env(safe-area-inset-bottom));min-height:120px}
+.sm-typing .sm-tools,.sm-typing .sm-guide,.sm-typing .chat-note{display:none}
+}
+</style>
 
 <!-- SEO Meta Tags -->
 <title>Santa Magic Studio | Create your personalised video</title>
@@ -336,8 +357,7 @@
 <section class="night studio-hero" data-section="hero">
  <div class="wrap">
   <h1>Welcome to the Studio</h1>
-  <p class="lede">Have your 8 digit order code and your order email ready. The Concierge will guide you through each step, and you approve everything before Santa records.</p>
-  <p class="lede" style="font-size:14.5px;line-height:1.5;margin-top:10px;max-width:34em;">Haven't ordered yet? Your video is created here after ordering. <a href="https://santamagic.com.au/#order" style="color:var(--red);text-decoration:underline;font-weight:600;">Order your video, A$14.95, everything included</a></p>
+  <p class="lede">Have your 8-digit code and order email address ready. You can change the message here before recording, at no extra cost.</p>
   <ol class="path">
    <li>Enter your order code</li>
    <li>Choose a character and voice</li>
@@ -350,9 +370,10 @@
 </section>
 
 <div class="wrap studio" data-section="studio">
- <div class="chat">
-  <p class="chat-note" style="border-top:0;border-bottom:1px solid var(--line)">Trouble opening the Studio? <a href="mailto:support@santamagic.com.au?subject=Studio%20help" style="color:var(--red);text-decoration:underline">Email support</a> from the address you used to order.</p>
-  <iframe src="https://paymegpt.com/widgets/18606219/embed" referrerpolicy="strict-origin" title="Santa Magic Studio chat" allow="autoplay; clipboard-write" loading="eager"></iframe>
+ <div class="chat" id="smChat">
+  <div class="sm-tools"><a href="#smVoices">Hear voice samples</a><a href="mailto:support@santamagic.com.au?subject=Studio%20help">Get help</a></div>
+  <p class="sm-guide">Tap a choice or type your reply below. <span class="sm-desktop"><a href="mailto:support@santamagic.com.au?subject=Studio%20help">Need help?</a></span> While Santa is typing, keep this page open. An order check can take up to a minute.</p>
+  <iframe id="smStudioFrame" src="https://paymegpt.com/widgets/18606219/embed" referrerpolicy="strict-origin" title="Santa Magic Studio chat" allow="autoplay; clipboard-write" loading="eager"></iframe>
   <p class="chat-note">Once you approve your preview, your video is <strong>delivered by email within 15 minutes</strong>.</p>
  </div>
 
@@ -367,9 +388,10 @@
    </ul>
   </section>
 
-  <section class="voices" data-section="voices">
+  <section class="voices" id="smVoices" data-section="voices">
    <h2>Hear the voices</h2>
    <p class="intro">Play a sample, then choose your voice in the chat.</p>
+   <a class="sm-back" href="#smChat">Back to the chat</a>
    <h3 class="group">Santa</h3>
    <div>
     <button class="voice" type="button" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/7ba777ae160198c1.mp3"><span class="pl" aria-hidden="true"><svg class="i-play" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 14 14"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg></span><span class="vname">Santa Voice 1</span><span class="rec">Recommended</span><span class="bar"></span></button>
@@ -384,6 +406,7 @@
     <button class="voice" type="button" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/d63925c1336a4f1e.mp3"><span class="pl" aria-hidden="true"><svg class="i-play" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 14 14"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg></span><span class="vname">Mrs Claus Voice 2</span><span class="bar"></span></button>
     <button class="voice" type="button" aria-pressed="false" data-src="https://paymegpt.com/objects/quick-uploads/1064/01ba85094220d1d2.mp3"><span class="pl" aria-hidden="true"><svg class="i-play" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 14 14"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg></span><span class="vname">Mrs Claus Voice 3</span><span class="bar"></span></button>
    </div>
+  <a class="sm-back" href="#smChat">Back to the chat</a>
   </section>
 
   <section data-section="tips">
@@ -407,7 +430,7 @@
  <div class="wrap">
   <div class="foot-grid">
    <a class="brand" href="https://santamagic.com.au/"><img src="https://paymegpt.com/objects/quick-uploads/1064/d25294f06750ae52.jpg" alt="" width="44" height="44"><span>Santa Magic</span></a>
-   <nav aria-label="Footer"><a href="https://santamagic.com.au/">Home</a><a href="https://santamagic.com.au/terms/">Terms</a><a href="https://santamagic.com.au/privacy/">Privacy</a><a href="mailto:support@santamagic.com.au">support@santamagic.com.au</a></nav>
+   <nav aria-label="Footer"><a href="https://santamagic.com.au/#order">New order</a><a href="https://santamagic.com.au/">Home</a><a href="https://santamagic.com.au/terms/">Terms</a><a href="https://santamagic.com.au/privacy/">Privacy</a><a href="mailto:support@santamagic.com.au">support@santamagic.com.au</a></nav>
   </div>
   <div class="foot-small"><span>Santa Magic is an Australian business. Videos are created with AI from scripts you approve.</span><span>Prices are in Australian dollars and include GST.</span></div>
  </div>
@@ -429,5 +452,30 @@
 })();
 </script>
 
+<script id="sm-view-fit">
+(function(){
+ var frame=document.getElementById('smStudioFrame'),panel=document.getElementById('smChat'),vv=window.visualViewport,root=document.documentElement;
+ var mobile=matchMedia('(max-width:1060px),(max-height:560px) and (pointer:coarse)'),base=0,oldWidth=0,typing=false,timer;
+ function fit(){
+  if(!mobile.matches){root.classList.remove('sm-typing');root.style.removeProperty('--sm-vh');base=0;typing=false;return;}
+  var h=Math.round(vv?vv.height:innerHeight),w=Math.round(vv?vv.width:innerWidth);
+  if(!h||vv&&Math.abs(vv.scale-1)>.05)return;
+  if(Math.abs(w-oldWidth)>70){oldWidth=w;base=0;}
+  base=Math.max(base,h,document.documentElement.clientHeight||0);
+  var focus=document.activeElement===frame,box=frame.getBoundingClientRect();
+  var open=base-h>120&&(focus||typing||box.top<h&&box.bottom>0);
+  var closing=typing&&!open;
+  typing=open;root.classList.toggle('sm-typing',open);root.style.setProperty('--sm-vh',h+'px');
+  clearTimeout(timer);
+  if(open||closing&&focus)timer=setTimeout(function(){
+   var r=frame.getBoundingClientRect(),offset=vv?vv.offsetTop:0;
+   if(open){if(Math.abs(r.top-offset)>3)window.scrollBy({top:r.top-offset-3,behavior:'instant'});}
+   else if(r.bottom>h+offset||r.top<0)panel.scrollIntoView({block:'start',behavior:'instant'});
+  },100);
+ }
+ if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',function(){if(typing)fit();});}
+ window.addEventListener('resize',fit);window.addEventListener('pageshow',fit);fit();
+})();
+</script>
 </body>
 </html>
