@@ -107,18 +107,22 @@ window.smOrderGuard={match:match,remember:remember,paid:paid};
    localStorage.setItem(slot,JSON.stringify({until:Date.now()+23*3600000,iv:hex(iv),body:hex(new Uint8Array(data)),qty:qty}));
    return hex(b);
  };
+ function resumeFallback(){
+   function show(){var note=document.getElementById('checkoutStatus');if(!note)return;note.hidden=false;note.textContent='We couldn’t reopen your previous checkout in this browser. If you’ve already paid, use Continue an existing order below. Otherwise, review your details and continue to secure payment.';}
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show();
+ }
  var match=location.hash.match(/^#order\?resume=([a-f0-9]{64}|none)$/);
  if(!match)return;
  try{history.replaceState(null,'',location.pathname+location.search+'#order');}catch(e){}
- if(!item||match[1]==='none'||!window.crypto||!crypto.subtle)return;
+ if(!item||match[1]==='none'||!window.crypto||!crypto.subtle){resumeFallback();return;}
  (async function(){
    var key=await crypto.subtle.importKey('raw',bytes(match[1]),'AES-GCM',false,['decrypt']);
    var decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(item.iv)},key,bytes(item.body));
    var target=new TextDecoder().decode(decoded);
-   if(!valid(target)||!(item.until>Date.now())||item.qty<1||item.qty>6)return;
+   if(!valid(target)||!(item.until>Date.now())||item.qty<1||item.qty>6){resumeFallback();return;}
    try{sessionStorage.setItem('smQty',String(item.qty));}catch(e){}
    location.replace(target);
- })().catch(function(){});
+ })().catch(resumeFallback);
 })();
 </script>
 <!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NJVHDDVP');</script><!-- End Google Tag Manager -->
