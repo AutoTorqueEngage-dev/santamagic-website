@@ -969,7 +969,7 @@ form.addEventListener('submit',async function(e){
  if(!proceed||btn.disabled||email.value.trim()!==v||q!==qtyNow()||JSON.stringify(names)!==JSON.stringify([].map.call(namesBox.querySelectorAll('input[id^=vn]'),function(i){return clean(i.value);})))return;
  var named=names.filter(function(n){return n;}),miss=q-named.length,pn;
  if(q===1){pn='Santa Magic personalised video'+(named[0]?' for '+named[0]:'');}
- else{pn=q+' Santa Magic personalised videos'+(named.length?' for '+(miss?named.join(', ')+' and '+miss+' more':joinNames(named)):'');}
+ else{pn=q+' Santa Magic personalised videos'+(named.length?' for '+(miss?names.map((n,i)=>n||'#'+(i+1)).join(', '):joinNames(named)):'');}
  var pd=(q===1?'Up to 90 seconds, written with you.':'One video for each person, up to 90 seconds each and written with you. A$14.95 per video.')+' Use your emailed Studio code to paste a draft or start fresh. Video usually arrives within 15 minutes of voice approval. Full refund on request within 30 days before script approval.';
  try{var smEm=String(v).trim().toLowerCase();if(window.smAttributionAllowed&&window.smAttributionAllowed())sessionStorage.setItem('smEm',smEm);if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(smEm))){fbq('init','1744420550588132',{em:smEm});}}catch(x){}  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
  try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(v))){fbq('track','InitiateCheckout',{value:amount,currency:'AUD'});}}catch(x){}
@@ -1112,7 +1112,7 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
  },5000);
 })();
 </script>
-<script id="sm-free-draft-v2">
+<script id="sm-free-draft-v3">
 (function(){
  
 const draftKey='smDraftDec26v1';
