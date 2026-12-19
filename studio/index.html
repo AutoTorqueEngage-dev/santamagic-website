@@ -40,7 +40,34 @@
 .sm-typing .sm-tools,.sm-typing .sm-guide,.sm-typing .chat-note{display:none}
 }
 </style>
-
+<style id="sm-draft-design">
+#sd-studio[hidden],.sd [hidden],#sd-studio [hidden],.sd-preview-only{display:none!important}
+.sd-ready .sd-preview-only{display:block!important}
+.sd-ready .sd-old{display:none!important}
+.sd,.sd-paper{color:#153d33;text-align:left;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.sd-paper{max-width:780px;margin:18px auto;padding:18px;background:#fff9eb;border:1px solid #ddc89e;border-radius:16px}
+#sd-studio h2{font-size:23px;color:#153d33;margin:0 0 6px}
+#sd-studio p,.sd p,.order-card .sd-note{font:400 15px/1.45 var(--body,sans-serif);color:#43564d;margin:8px 0}
+.sd span{font-size:13px;font-weight:400}
+.sd textarea,.sd-paper textarea{display:block;margin-top:8px;width:100%;background:#fff;color:#153d33;border-radius:11px;border:1px solid #b0bcae;padding:14px;resize:vertical;font:17px/1.55 Georgia,serif}
+.sd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sd-actions button,.sd-skip{cursor:pointer;border:1px solid #9cafa2;border-radius:22px;color:#153d33;background:white;font:600 15px/1.25 var(--body,sans-serif);padding:11px 15px;min-height:44px}
+.sd-actions button:first-child{background:#164739;color:white;border-color:#164739}
+.sd .sd-result{scroll-margin-top:90px}
+.sd p.sd-status,.sd p.sd-feedback,#sd-studio .sd-feedback{color:#92251e;font-weight:600}
+.sd p:empty{display:none}
+#buyForm .sd-fields input,#buyForm .sd-fields select{display:block;margin-top:5px;font-size:16px}
+#buyForm .sd-fields button{margin-top:4px}
+#buyForm .sd-fields button,.sd-actions button{white-space:normal;overflow-wrap:anywhere}
+#buyForm .sd-fields .sd-note{font-size:14px}
+#buyForm .sd-fields label{margin-top:12px}
+#sd-pay{scroll-margin-top:90px;font:600 22px/1.2 var(--display,Georgia);color:#153d33;margin:22px 0 4px;padding-top:16px;border-top:1px solid #d6c6aa}
+.sd-skip{background:none;padding:8px 0;border:none;text-decoration:underline;text-underline-offset:3px}
+#order .order-card{min-width:0}
+#order .order-grid{align-items:start}
+#order .sd-title{font-size:clamp(24px,3vw,32px);color:#153d33;margin:0 0 6px}
+#buyForm .sd-result textarea:focus{outline:2px solid #17402f}
+</style>
 <!-- SEO Meta Tags -->
 <title>Santa Magic Studio | Create your personalised video</title>
 <meta name="description" content="Create your personalised Santa Magic video. Choose a character and voice, approve the script, hear a voice preview, then receive your video by email." />
@@ -369,6 +396,50 @@
  </div>
 </section>
 
+<section id="sd-studio" class="wrap" hidden>
+ <div class="sd-paper">
+ <h2>Your saved script</h2>
+ <p>Enter your order code and email in the chat below. Choose your character and voice. When asked about the message, copy your draft here and paste it into the chat. You can still ask for changes before approving it.</p>
+ <div id="sd-saved"></div>
+ <p class="sd-note">Saved in this tab only for up to 24 hours. This draft hasn’t been sent to the chat.</p>
+ </div>
+</section>
+<script id="sm-studio-draft-v1">
+(function(){
+
+const draftKey='smDraftDec26v1';
+function readDrafts(){
+ try{const x=JSON.parse(sessionStorage.getItem(draftKey));
+ if(x && x.until>Date.now() && Array.isArray(x.rows)&&x.rows.length<=6&&x.rows.every(r=>r&&typeof r.name==='string'&&r.name.length<=30&&typeof r.text==='string'&&r.text.length<=2400))return x.rows;
+ sessionStorage.removeItem(draftKey)}catch(e){}return []
+}
+function keepDrafts(rows){
+ try{sessionStorage.removeItem(draftKey);if(rows.some(r=>r.text.trim()))sessionStorage.setItem(draftKey,JSON.stringify({until:Date.now()+86400000,rows}));return true}catch(e){return false}
+}
+async function copyDraft(field,status){
+ if(!field.value.trim()){status.textContent='Add some words first.';return}
+ try{await navigator.clipboard.writeText(field.value.trim());status.textContent='Copied. Paste into the Studio chat when asked about the message.'}
+ catch(e){field.focus();field.select();field.setSelectionRange(0,field.value.length);status.textContent='Text selected. Choose Copy on your device, then paste into the chat.'}
+}
+
+const rows=readDrafts(),panel=document.getElementById('sd-studio'),list=document.getElementById('sd-saved');
+function draw(){
+ list.replaceChildren();panel.hidden=!rows.some(r=>r.text.trim());
+ rows.forEach((r,i)=>{
+ if(!r.text.trim())return;
+ const div=document.createElement('div');
+ div.innerHTML='<div class="sd-actions"><button type="button"></button><button type="button">View text</button><button type="button">Clear</button></div><textarea hidden readonly rows="7" aria-label="Saved draft"></textarea><p role="status" class="sd-feedback"></p>';
+ const [copy,view,clear]=div.querySelectorAll('button'),field=div.querySelector('textarea'),status=div.querySelector('p');
+ copy.textContent='Copy '+(rows.length>1?'#'+(i+1)+' ':'')+'for '+r.name;field.value=r.text;
+ view.onclick=()=>{field.hidden=!field.hidden;view.textContent=field.hidden?'View text':'Hide text'};
+ copy.onclick=async()=>{if(!readDrafts()[i]?.text||readDrafts()[i].text!==field.value){status.textContent='Draft expired or changed. Reload this page.';return}field.hidden=false;await copyDraft(field,status);if(status.textContent.startsWith('Copied')){field.hidden=true;view.textContent='View text'}};
+ clear.onclick=()=>{if(clear.textContent==='Clear'){clear.textContent='Remove draft?';setTimeout(()=>clear.textContent='Clear',4500);return}r.text='';r.name='';keepDrafts(rows);draw()};
+ list.appendChild(div)
+ })
+}
+draw()
+})();
+</script>
 <div class="wrap studio" data-section="studio">
  <div class="chat" id="smChat">
   <div class="sm-tools"><a href="#smVoices">Hear voice samples</a><a href="mailto:support@santamagic.com.au?subject=Studio%20help">Get help</a></div>
