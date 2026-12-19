@@ -197,6 +197,33 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
 #smRepeat p{line-height:1.5;font-size:16px;margin:14px 0 20px;color:#203c34;overflow-wrap:anywhere}
 #smRepeat a.btn,#smRepeat button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;line-height:1.25;font-size:16px;text-align:center;margin:5px 0}
 #smRepeat button{background:transparent;cursor:pointer;font-family:inherit;border:0;padding:10px}#smReview{color:#445b53}
+</style><style id="sm-draft-design">
+#sd-studio[hidden],.sd [hidden],#sd-studio [hidden],.sd-preview-only{display:none!important}
+.sd-ready .sd-preview-only{display:block!important}
+.sd-ready .sd-old{display:none!important}
+.sd,.sd-paper{color:#153d33;text-align:left;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.sd-paper{max-width:780px;margin:18px auto;padding:18px;background:#fff9eb;border:1px solid #ddc89e;border-radius:16px}
+#sd-studio h2{font-size:23px;color:#153d33;margin:0 0 6px}
+#sd-studio p,.sd p,.order-card .sd-note{font:400 15px/1.45 var(--body,sans-serif);color:#43564d;margin:8px 0}
+.sd span{font-size:13px;font-weight:400}
+.sd textarea,.sd-paper textarea{display:block;margin-top:8px;width:100%;background:#fff;color:#153d33;border-radius:11px;border:1px solid #b0bcae;padding:14px;resize:vertical;font:17px/1.55 Georgia,serif}
+.sd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sd-actions button,.sd-skip{cursor:pointer;border:1px solid #9cafa2;border-radius:22px;color:#153d33;background:white;font:600 15px/1.25 var(--body,sans-serif);padding:11px 15px;min-height:44px}
+.sd-actions button:first-child{background:#164739;color:white;border-color:#164739}
+.sd .sd-result{scroll-margin-top:90px}
+.sd p.sd-status,.sd p.sd-feedback,#sd-studio .sd-feedback{color:#92251e;font-weight:600}
+.sd p:empty{display:none}
+#buyForm .sd-fields input,#buyForm .sd-fields select{display:block;margin-top:5px;font-size:16px}
+#buyForm .sd-fields button{margin-top:4px}
+#buyForm .sd-fields button,.sd-actions button{white-space:normal;overflow-wrap:anywhere}
+#buyForm .sd-fields .sd-note{font-size:14px}
+#buyForm .sd-fields label{margin-top:12px}
+#sd-pay{scroll-margin-top:90px;font:600 22px/1.2 var(--display,Georgia);color:#153d33;margin:22px 0 4px;padding-top:16px;border-top:1px solid #d6c6aa}
+.sd-skip{background:none;padding:8px 0;border:none;text-decoration:underline;text-underline-offset:3px}
+#order .order-card{min-width:0}
+#order .order-grid{align-items:start}html.sd-ready{scroll-behavior:auto}#order input,#order button,#order textarea{scroll-margin-top:90px}#sd-qty summary{font-size:15px}#buyForm .sd-next{padding:12px 6px}
+#order .sd-title{font-size:clamp(24px,3vw,32px);color:#153d33;margin:0 0 6px}
+#buyForm .sd-result textarea:focus{outline:2px solid #17402f}
 </style>
 <!-- SEO Meta Tags -->
 <title>Santa Magic | Personalised video messages from Santa and Mrs Claus</title>
@@ -590,7 +617,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
     </div>
    </div>
    <div class="hero-actions">
-    <a class="btn btn-ivory" href="#order" id="heroCta">Create their video</a>
+    <a class="btn btn-ivory" href="#order" id="heroCta">Write a free script</a>
     <button class="link-play" type="button" data-play><span class="dot"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10l9-5z" fill="currentColor"/></svg></span>Watch a sample</button>
    </div>
    <div class="hero-meta"><span>Made in Australia</span><span>Usually emailed within 15 minutes of approval</span></div>
@@ -611,7 +638,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
 
 <div class="strip" data-section="facts">
  <ul>
-  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Written with you, never from a template</li>
+  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Your words, your memories, your choice</li>
   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg>You approve every word before it's recorded</li>
   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>Yours to download, keep and replay</li>
  </ul>
@@ -682,8 +709,8 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
    <p>A friendly chat guides you through each step. It usually takes about ten minutes.</p>
   </div>
   <ol class="steps">
-   <li><h3>Order</h3><p>Checkout takes a minute, and your order code arrives by email straight away.</p><span class="time">1 minute</span></li>
-   <li><h3>Tell Santa about them</h3><p>Choose a character and voice, then share their name and a few highlights from their year.</p><span class="time">About 5 minutes</span></li>
+   <li><h3>Try a free script</h3><p>Write and edit a draft here, or skip ahead. Pay for your video when ready and we’ll email your Studio code.</p><span class="time">1 minute</span></li>
+   <li><h3>Tell Santa about them</h3><p>Choose a character and voice, then paste your draft into Studio or share a few highlights from their year.</p><span class="time">About 5 minutes</span></li>
    <li><h3>Make it just right</h3><p>Read the script, ask for changes, then hear it read aloud before anything is recorded.</p><span class="time">A few minutes</span></li>
    <li><h3>Press play together</h3><p>After you approve the voice preview, your video usually arrives by email within 15 minutes, ready to download and keep.</p><span class="time">Within 15 minutes</span></li>
   </ol>
@@ -790,25 +817,25 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
 
   </div>
   <div class="order-card">
-   <h2 class="sm-order-title">Order your video</h2>
-   <div class="price">A$14.95</div>
-   <p class="price-sub">per video, including GST. No extra charges.</p>
+   <h2 class="sm-order-title sd-old">Order your video</h2><div class="sd-preview-only"><h2 class="sd-title">Try a free Christmas script</h2><p class="sd-note">Add a memory and see it in a message you can edit. No email or card needed.</p><button class="sd-skip" id="sdSkip" type="button">Skip to video checkout</button></div>
+   <div class="price sd-old">A$14.95</div>
+   <p class="price-sub">Video A$14.95 each incl. GST · Voice preview after payment</p>
    <p class="for-note" id="forNote" role="status"></p>
    <p id="checkoutStatus" role="status" hidden></p>
    <noscript><p>Secure ordering needs JavaScript. For help, email <a href="mailto:support@santamagic.com.au">support@santamagic.com.au</a>.</p></noscript>
    <form id="buyForm" method="post" novalidate>
-    <label for="qty">How many videos?</label>
+    <details id="sd-qty"><summary style="cursor:pointer;padding:8px 0">Ordering more than one video?</summary><label for="qty">How many videos?</label>
     <select id="qty" name="qty"><option value="1">1 video</option><option value="2">2 videos</option><option value="3">3 videos</option><option value="4">4 videos</option><option value="5">5 videos</option><option value="6">6 videos</option></select>
-    <p class="fine" style="text-align:left;margin:6px 0 0">One video per person. Up to 6 in one order.</p>
+    <p class="fine" style="text-align:left;margin:6px 0 0">One video per person. Up to 6 in one order.</p></details>
     <div id="names"></div>
     <p class="fine" hidden id="namesHint" style="text-align:left;margin:6px 0 0"></p>
     <p class="add-more" id="addMore"><span id="addMoreLead"></span> <button type="button" id="addBtn">+ Add another video (A$14.95)</button></p>
-    <label for="name">Your first name</label>
+    <h3 id="sd-pay" class="sd-preview-only">Order your video</h3><label for="name">Your first name</label>
     <input id="name" name="name" type="text" autocomplete="given-name" autocapitalize="words" placeholder="e.g. Sarah">
     <label for="email">Your email for your order code</label>
     <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
-    <p class="fine" style="text-align:left;margin:6px 0 0">If you don’t complete your order, we’ll email one reminder in 30 minutes. You can unsubscribe.</p>
-    <label for="smFinalOpt" style="display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:400;line-height:1.4;margin:10px 0 12px;text-transform:none;letter-spacing:normal"><input type="checkbox" id="smFinalOpt" autocomplete="off" style="appearance:auto;-webkit-appearance:checkbox;width:17px;height:17px;min-height:0;flex:0 0 17px;margin:2px 0 0;padding:0;accent-color:#17402f"><span>Send me one final email after 24 hours if I haven’t paid.</span></label>
+    <p class="fine" style="text-align:left;margin:6px 0 0">If you leave checkout unfinished, we’ll email one reminder after 30 minutes. You can unsubscribe.</p>
+    <input type="checkbox" id="smFinalOpt" hidden disabled>
     <p class="total" id="total" aria-live="polite">Total: A$14.95</p>
     <dialog id="smRepeat" aria-labelledby="smRepeatTitle" aria-describedby="smRepeatText">
      <h2 id="smRepeatTitle">Already ordered?</h2>
@@ -817,7 +844,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
      <button type="button" id="smSeparate">Buy another video</button>
      <button type="button" id="smReview">Back to my details</button>
     </dialog>
-    <div class="sm-checkout-confidence"><strong>Personalise and approve before your video is made</strong><p>After payment, we’ll email your order code. Write and review your script and hear the voice in the Studio before approving your video.</p><p><strong>Not happy with your script?</strong> Request a full refund for any video whose script you haven’t approved, within 30 days of ordering.</p></div>
+    <div class="sm-checkout-confidence"><strong>What happens after payment?</strong><p>We’ll email your Studio code. Paste your draft or start fresh, approve the script and hear the voice. Your video usually arrives within 15 minutes of voice approval.</p><p>Request a full refund within 30 days for any script you haven’t approved.</p></div>
     <button class="btn btn-red" type="submit" id="buyBtn" disabled>Continue to secure payment</button>
     <p class="err" id="err" role="alert">Enter a valid email address. Your order code is sent there.</p>
     <p class="fine sm-payment-trust">Secure one-time payment by Stripe. No account required.</p>
@@ -848,7 +875,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
  </div>
 </section>
 </main>
-<div class="mcta" id="mcta"><a class="btn btn-red" href="#order">Create their video <span>· A$14.95 each</span></a></div>
+<div class="mcta" id="mcta"><a class="btn btn-red" href="#order">Try a free script <span>· Video A$14.95</span></a></div>
 
 <footer class="site-foot" data-section="footer">
  <div class="wrap">
@@ -874,8 +901,8 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
  var input=document.getElementById('tagName'),who=document.getElementById('heroWho'),cta=document.getElementById('heroCta');
  input.addEventListener('input',function(){
   var n=input.value.replace(/[<>]/g,'').trim();
-  if(n){who.textContent=n;cta.textContent='Create '+n+(/s$/i.test(n)?"'":"'s")+' video';}
-  else{who.textContent='your little one';cta.textContent='Create their video';}
+  if(n){who.textContent=n;cta.textContent='Write a free script for '+n;}
+  else{who.textContent='your little one';cta.textContent='Write a free script';}
   try{var v0=document.getElementById('vn0');if(v0&&(!v0.value||v0.getAttribute('data-hero')==='1')){v0.value=n.slice(0,30);v0.setAttribute('data-hero',n?'1':'0');}}catch(x){}
  });
 
@@ -906,7 +933,7 @@ function joinNames(a){return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' an
 var EGS=['Ollie','Mia','Jack','Ruby','Leo','Isla'];
 function qtyNow(){var q=parseInt(sel.value,10);return (q>=1&&q<=6)?q:1;}
 function btnLabel(){return 'Continue to secure payment';}
-function buildNames(){var first=document.getElementById('vn0'),linked=first&&first.getAttribute('data-hero')==='1',q=qtyNow(),old=[].map.call(namesBox.querySelectorAll('input'),function(i){return i.value;});namesBox.innerHTML='';for(var i=0;i<q;i++){var l=document.createElement('label');l.setAttribute('for','vn'+i);l.textContent=q===1?'Who is Santa talking to? (optional)':'Video '+(i+1)+': who is Santa talking to? (optional)';var inp=document.createElement('input');inp.type='text';inp.id='vn'+i;inp.name='sm-v'+(i+1);inp.maxLength=30;inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','words');inp.setAttribute('data-lpignore','true');inp.setAttribute('data-1p-ignore','');inp.placeholder='e.g. '+EGS[i];inp.value=old[i]||'';if(i===0&&linked)inp.setAttribute('data-hero','1');inp.addEventListener('input',function(){this.setAttribute('data-hero','0');});namesBox.appendChild(l);namesBox.appendChild(inp);}totalEl.textContent=q===1?'Total: A$14.95':'Total: A$'+money(q)+' for '+q+' videos';btn.textContent=btnLabel();if(typeof updAdd==='function'){updAdd();}}
+function buildNames(){var first=document.getElementById('vn0'),linked=first&&first.getAttribute('data-hero')==='1',q=qtyNow(),old=[].map.call(namesBox.querySelectorAll('input[id^=vn]'),function(i){return i.value;});namesBox.innerHTML='';for(var i=0;i<q;i++){var l=document.createElement('label');l.setAttribute('for','vn'+i);l.textContent=q===1?'First name for the draft':'Video '+(i+1)+': first name for the draft';var inp=document.createElement('input');inp.type='text';inp.id='vn'+i;inp.name='sm-v'+(i+1);inp.maxLength=30;inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','words');inp.setAttribute('data-lpignore','true');inp.setAttribute('data-1p-ignore','');inp.placeholder='e.g. '+EGS[i];inp.value=old[i]||'';if(i===0&&linked)inp.setAttribute('data-hero','1');inp.addEventListener('input',function(){this.setAttribute('data-hero','0');});namesBox.appendChild(l);namesBox.appendChild(inp);}totalEl.textContent=q===1?'Total: A$14.95':'Total: A$'+money(q)+' for '+q+' videos';btn.textContent=btnLabel();if(typeof updAdd==='function'){updAdd();}}
 var addP=document.getElementById('addMore'),addLead=document.getElementById('addMoreLead'),addBtn=document.getElementById('addBtn');
 function updAdd(){var q=qtyNow();addP.hidden=q>=6;addLead.style.display=q===1?'':'none';}
 addBtn.addEventListener('click',function(){var q=qtyNow();if(q<6){sel.value=String(q+1);buildNames();var last=document.getElementById('vn'+q);if(last){last.focus();}}});
@@ -935,15 +962,15 @@ form.addEventListener('submit',async function(e){
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent='Enter a valid email address. Your order code is sent there.';err.classList.add('show');email.focus();return;}
  err.classList.remove('show');
  if(!window.fetch||!window.AbortController){reset('Payment is still loading. Please try again in a moment.');smMeasure('sm_checkout_unavailable');return;}
- var q=qtyNow(),amount=Math.round(q*PRICE_C)/100,names=[].map.call(namesBox.querySelectorAll('input'),function(i){return clean(i.value);});
+ var q=qtyNow(),amount=Math.round(q*PRICE_C)/100,names=[].map.call(namesBox.querySelectorAll('input[id^=vn]'),function(i){return clean(i.value);});
  pending=true;
  var proceed=false;
  try{proceed=await checkDuplicate(v,names,q);}catch(problem){err.textContent='Please check your order details and try again.';err.classList.add('show');}finally{pending=false;}
- if(!proceed||btn.disabled||email.value.trim()!==v||q!==qtyNow()||JSON.stringify(names)!==JSON.stringify([].map.call(namesBox.querySelectorAll('input'),function(i){return clean(i.value);})))return;
+ if(!proceed||btn.disabled||email.value.trim()!==v||q!==qtyNow()||JSON.stringify(names)!==JSON.stringify([].map.call(namesBox.querySelectorAll('input[id^=vn]'),function(i){return clean(i.value);})))return;
  var named=names.filter(function(n){return n;}),miss=q-named.length,pn;
  if(q===1){pn='Santa Magic personalised video'+(named[0]?' for '+named[0]:'');}
  else{pn=q+' Santa Magic personalised videos'+(named.length?' for '+(miss?named.join(', ')+' and '+miss+' more':joinNames(named)):'');}
- var pd=(q===1?'Up to 90 seconds, written with you.':'One video for each person, up to 90 seconds each and written with you. A$14.95 per video.')+' After payment, preview and approve your personalised script and voice. Request a full refund within 30 days for any video whose script you haven’t approved. Usually delivered within 15 minutes of voice approval.';
+ var pd=(q===1?'Up to 90 seconds, written with you.':'One video for each person, up to 90 seconds each and written with you. A$14.95 per video.')+' Use your emailed Studio code to paste a draft or start fresh. Video usually arrives within 15 minutes of voice approval. Full refund on request within 30 days before script approval.';
  try{var smEm=String(v).trim().toLowerCase();if(window.smAttributionAllowed&&window.smAttributionAllowed())sessionStorage.setItem('smEm',smEm);if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(smEm))){fbq('init','1744420550588132',{em:smEm});}}catch(x){}  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
  try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(v))){fbq('track','InitiateCheckout',{value:amount,currency:'AUD'});}}catch(x){}
 
@@ -1081,6 +1108,100 @@ function reset(msg){btn.disabled=false;btn.textContent=btnLabel();if(msg){smMeas
   var past=hero?window.scrollY>hero.offsetHeight:window.scrollY>600;
   if(Date.now()-t0>=40000&&past&&!played&&!orderOn){clearInterval(iv);show('browse');}
  },5000);
+})();
+</script>
+<script id="sm-free-draft-v1">
+(function(){
+ 
+const draftKey='smDraftDec26v1';
+function readDrafts(){
+ try{const x=JSON.parse(sessionStorage.getItem(draftKey));
+ if(x && x.until>Date.now() && Array.isArray(x.rows)&&x.rows.length<=6&&x.rows.every(r=>r&&typeof r.name==='string'&&r.name.length<=30&&typeof r.text==='string'&&r.text.length<=2400))return x.rows;
+ sessionStorage.removeItem(draftKey)}catch(e){}return []
+}
+function keepDrafts(rows){
+ try{sessionStorage.removeItem(draftKey);if(rows.some(r=>r.text.trim()))sessionStorage.setItem(draftKey,JSON.stringify({until:Date.now()+86400000,rows:rows.map(r=>({name:r.name,text:r.text}))}));return true}catch(e){return false}
+}
+async function copyDraft(field,status){
+ if(!field.value.trim()){status.textContent='Add some words first.';return}
+ try{await navigator.clipboard.writeText(field.value.trim());status.textContent='Copied. Paste into the Studio chat when asked about the message.'}
+ catch(e){field.focus();field.select();field.setSelectionRange(0,field.value.length);status.textContent='Text selected. Choose Copy on your device, then paste into the chat.'}
+}
+
+ const box=document.getElementById('names'),qty=document.getElementById('qty'),tag=document.getElementById('tagName'),form=document.getElementById('buyForm');
+ if(!box||!form||!qty||!tag||!document.getElementById('vn0')||window.__smPaid)return;
+ const rows=(window.smCancelled||performance.getEntriesByType('navigation')[0]?.type==='reload')?readDrafts():[], byId=id=>document.getElementById(id);
+ function track(event){try{if(window.smAttributionAllowed&&window.smAttributionAllowed()&&!window.smTrackingTestEmail(byId('email').value))(window.dataLayer=window.dataLayer||[]).push({event})}catch(e){}}
+ const wordCount=s=>s.trim().split(/\s+/).filter(Boolean).length;
+ function compose(name,proud,love,character,i){
+ const scenes=[
+ ['a quiet little bell','a tiny silver bell on the workbench. It was the only one in the whole workshop that wouldn’t ring','I held it up to my ear. Nothing. Then I whispered your name, and it gave the brightest little ting. Even the reindeer pricked up their ears'],
+ ['a snowy surprise','a trail of tiny hoofprints outside the workshop. They went round in circles and ended right beside my boots','I looked up and there was a little reindeer with a snowflake balanced on its nose. One sneeze later, that snowflake was on my nose instead'],
+ ['a very busy elf','an elf trying to tie a big red bow. The ribbon went under the table and all the way round my chair','When I tried to stand up, the whole chair came with me. We laughed so much we had to sit down again before we could untie it'],
+ ['a little light','one tiny light still shining on the Christmas tree after everyone had gone to bed. I tiptoed over for a closer look','There was a sleepy elf reading a story under the branches. I tucked a blanket round those little shoulders and stayed for the last page'],
+ ['a curious visitor','a little robin tapping on the frosty workshop window. It tilted its head and looked straight at me','I tapped back twice, and do you know what it did? It sang a little tune. Before long the whole workshop was humming along with us'],
+ ['a cheeky reindeer','my warm red scarf hanging from a pair of antlers. I’d been looking for that scarf all morning','The reindeer looked so pleased that I let it wear the scarf for a little longer. I think it was hoping for matching mittens too']];
+ const a=scenes[(+qty.value>1?i:Array.from(name+love+proud).reduce((n,c)=>n+c.charCodeAt(0),0))%scenes.length];
+ const detail=proud?'I’m so proud of you for '+proud+'. I hope you take a moment to feel proud of yourself too.':'There’s a moment I’d love you to think of. Can you remember something you tried this year that felt a little bit tricky at first?';
+ const interest=love?'I hear you love '+love+'. If you could teach me just one thing about it, what would you show me first?':'If you could spend a morning here with me, would you visit the reindeer or come and meet the elves first?';
+ let parts=['Hello, '+name+'! It’s '+character+' here at the North Pole. I’ve been looking forward to our little chat. Come a bit closer. Can you hear me?',detail,interest,'This morning I spotted '+a[1]+'. '+a[2]+'.','Now, '+name+', here’s a little Christmas secret. Sometimes the best bit of Christmas is making somebody else smile. You could give someone a big wave, tell them a funny story or just sit beside them for a while.','I’ll be thinking of you all the way from the North Pole. Have a very merry Christmas, '+name+'!'];
+ if(wordCount(parts.join(' '))>180)parts[4]='Now, '+name+', here’s my little Christmas secret. Sometimes the best bit of Christmas is making somebody else smile.';if(wordCount(parts.join(' '))<160)parts.splice(-1,0,'I hope there’s plenty of time for laughter and a lovely big cuddle with someone special.');if(wordCount(parts.join(' '))<160)parts.splice(-1,0,'And when you see the Christmas lights tonight, imagine me waving back at you.');
+ return parts.join('\n\n')
+ }
+ function persist(){
+ const ok=keepDrafts(rows.slice(0,+qty.value).map((r,i)=>!r.text?{name:byId('vn'+i)?.value||'',text:''}:r));
+ document.querySelectorAll('.sd-handoff').forEach(el=>el.textContent=ok?'Keep this tab open through payment. Then copy your draft into the Studio chat. Switching devices? Copy it to your notes first.':'This browser can’t save your draft. Copy it to your notes before payment, then paste it into Studio.');
+ return ok
+ }
+ function paint(){
+ const inputs=Array.from(box.querySelectorAll('input[id^="vn"]'));
+ inputs.forEach((input,i)=>{
+ if(byId('sd'+i))return;
+ const row=rows[i]||(rows[i]={name:'',text:''});
+ const pane=document.createElement('div');pane.className='sd';pane.id='sd'+i;
+ pane.innerHTML='<div class="sd-fields"><label>I’m proud of you for… <span>Optional</span><input type="text" autocomplete="off" maxlength="95" placeholder="e.g. learning to ride a bike"></label><label>I hear you love… <span>Optional</span><input type="text" autocomplete="off" maxlength="55" placeholder="e.g. drawing dragons"></label><label>Message from<select><option>Santa</option><option>Mrs Claus</option></select></label><p class="sd-note">First names only. No schools or addresses. You can skip the draft and personalise after payment.</p><button type="button" class="btn btn-red sd-make">Write my free script</button></div><p class="sd-status" role="status"></p><div class="sd-result" hidden><label>Your draft · edit any words below<textarea rows="10" maxlength="2400" autocomplete="off"></textarea></label><p class="sd-count"></p><div class="sd-actions"><button type="button">Copy script</button><button type="button">Change details</button></div><p class="sd-handoff"></p><button type="button" class="sd-next btn btn-red">Continue to video checkout</button><p class="sd-feedback" role="status"></p></div>';
+ input.after(pane);
+ const find=s=>pane.querySelector(s),[proud,love]=pane.querySelectorAll('input'),speaker=find('select'),field=find('textarea'),info=find('.sd-status'),result=find('.sd-result'),fields=find('.sd-fields'),make=find('.sd-make'),[copy,change]=pane.querySelectorAll('.sd-actions button');
+ const show=on=>{fields.hidden=on;result.hidden=!on};
+ const count=()=>{const n=wordCount(field.value);find('.sd-count').textContent=n+' words · '+(n>=160&&n<=180?'Studio checks wording and timing before recording.':'Studio can adjust the length with you before recording.')};
+ const name=()=>input.value.trim().replace(/\s+/g,' ');
+ if(inputs.length>1)byId('sd-qty').open=true;const active=()=>row.text&&row.name===name();
+ function checkName(){
+ info.textContent=row.text&&!active()?'Your draft is for '+row.name+'. Restore that name to use it or write a new draft.':'';
+ if(row.text){show(!!active());make.textContent='Write a new draft';persist()}
+ }
+ input.addEventListener('input',checkName);input.addEventListener('sm-name',checkName);
+ if(row.text){field.value=row.text;count();checkName()}if(row.hints){[proud.value,love.value,speaker.value]=row.hints}pane.addEventListener('input',()=>{row.hints=[proud.value,love.value,speaker.value]})
+ function update(){if(!field.value.trim()){find('.sd-feedback').textContent='Empty draft. Type your message or choose Change details.'}row.name=name();row.text=field.value;count();persist();if(field.value.trim())find('.sd-feedback').textContent=''}
+ field.addEventListener('input',update);
+ find('.sd-next').onclick=()=>{const next=byId('vn'+(i+1));if(next){next.scrollIntoView({block:'center'});next.focus({preventScroll:true})}else byId('sdSkip').click()};if(i+1<inputs.length)find('.sd-next').textContent='Next recipient';copy.onclick=()=>copyDraft(field,find('.sd-feedback'));
+ change.onclick=()=>{show(false);make.textContent='Replace draft with new script';info.textContent='Writing again replaces the current draft.';proud.focus()};
+ make.onclick=()=>{
+ const n=name(),clean=v=>v.trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');
+ let a=clean(proud.value).replace(/^(?:i.m proud of you for |you are |you.re )/i,''),b=clean(love.value).replace(/^(?:you love |loves? )/i,'');
+ if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,19}$/.test(n)){info.textContent='Use a first name or nickname of up to 20 letters for this draft.';input.focus();return}
+ if(/https?:|www\.|@|[<>]|\d{3}/i.test(a+' '+b)||wordCount(a+' '+b)>20){info.textContent='Use up to 20 words in total, without contact details or links.';return}
+ if(a&&/^[A-Z][a-z]+ing\b/.test(a))a=a.charAt(0).toLowerCase()+a.slice(1);
+ field.value=compose(n,a,b,speaker.value,i);show(true);info.textContent='';update();track('sm_draft_created');
+ result.scrollIntoView({block:'start',behavior:'instant'})
+ };
+ pane.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();make.click()}});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(fields.hidden)field.focus();else proud.focus()}});
+ });
+ if(rows.some(r=>r.text))persist()
+ }
+ if((window.smCancelled||performance.getEntriesByType('navigation')[0]?.type==='reload')&&rows.length&&rows.some(r=>r.text)&&!new URLSearchParams(location.search).has('q')){
+ qty.value=String(rows.length);qty.dispatchEvent(new Event('change'));
+ rows.forEach((r,i)=>{if(byId('vn'+i))byId('vn'+i).value=r.name});
+ }
+ paint();
+ new MutationObserver(()=>{if(!byId('sd0'))paint()}).observe(box,{childList:true});
+ tag.addEventListener('input',()=>{const n=byId('vn0');if(n&&(n.getAttribute('data-hero')==='1'||!n.value))n.dispatchEvent(new Event('sm-name'))});
+ form.addEventListener('submit',()=>{
+ if(!rows.some(r=>r.text))return;const current=rows.slice(0,+qty.value).map((r,i)=>r&&r.name===byId('vn'+i).value.trim().replace(/\s+/g,' ')?r:{name:byId('vn'+i).value.trim(),text:''});
+ keepDrafts(current);if(current.some(r=>r.text))track('sm_draft_checkout')
+ },true);
+ byId('sdSkip').onclick=()=>{byId('sd-pay').scrollIntoView({block:'start'});byId('name').focus({preventScroll:true})};document.documentElement.classList.add('sd-ready');
 })();
 </script>
 <script src="https://paymegpt.com/widget.js" data-widget="2686379" async></script>
