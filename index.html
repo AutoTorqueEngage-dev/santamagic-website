@@ -221,7 +221,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
 #sd-pay{scroll-margin-top:90px;font:600 22px/1.2 var(--display,Georgia);color:#153d33;margin:22px 0 4px;padding-top:16px;border-top:1px solid #d6c6aa}
 .sd-skip{background:none;padding:8px 0;border:none;text-decoration:underline;text-underline-offset:3px}
 #order .order-card{min-width:0}
-#order .order-grid{align-items:start}html.sd-ready{scroll-behavior:auto}#order input,#order button,#order textarea{scroll-margin-top:90px}#sd-qty summary{font-size:15px}#buyForm .sd-next{padding:12px 6px}
+#order .order-grid{align-items:start}#buyForm .sd-actions[hidden]{display:none!important}html.sd-ready{scroll-behavior:auto}#order input,#order button,#order textarea{scroll-margin-top:90px}#sd-qty summary{font-size:15px}#buyForm .sd-next{padding:12px 6px}
 #order .sd-title{font-size:clamp(24px,3vw,32px);color:#153d33;margin:0 0 6px}
 #buyForm .sd-result textarea:focus{outline:2px solid #17402f}
 </style>
@@ -975,6 +975,8 @@ form.addEventListener('submit',async function(e){
  try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(v))){fbq('track','InitiateCheckout',{value:amount,currency:'AUD'});}}catch(x){}
 
  btn.disabled=true;btn.textContent='Opening secure checkout';
+ form.querySelectorAll('input,select,textarea,button:not(#buyBtn)').forEach(function(x){if(!x.disabled){x.disabled=true;x.setAttribute('data-sm-busy','1')}});
+ input.disabled=true;
  var controller=new AbortController();
  var timer=setTimeout(function(){controller.abort();},20000);
  var order={email:v,name:document.getElementById('name').value.trim(),phone:'',amountCents:q*PRICE_C,message:'',productName:pn,productDescription:pd,quantity:1,locale:navigator.language||'en-AU',
@@ -995,7 +997,7 @@ form.addEventListener('submit',async function(e){
    function forward(token){
      if(forwarded)return;forwarded=true;
       try{var RW='https://paymegpt.com/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{sm_resume_token:token,sm_final_optin:document.getElementById('smFinalOpt').checked?'yes-v1':'no',checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|'),checkout_attr:(window.smCheckoutAttribution?window.smCheckoutAttribution(url.href):'')}});if(!navigator.sendBeacon||!navigator.sendBeacon(RW,rb)){fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
-     smMeasure('sm_checkout_redirect');
+     form.dispatchEvent(new Event('sm-ready-to-pay'));smMeasure('sm_checkout_redirect');
      location.assign(url.href);
    }
    setTimeout(function(){forward('none');},1000);
@@ -1013,7 +1015,7 @@ if(window.smCancelled){
  note.hidden=false;
  note.textContent='Checkout was cancelled. You can review your order and try again below.';
 }
-function reset(msg){btn.disabled=false;btn.textContent=btnLabel();if(msg){smMeasure('sm_checkout_error');err.textContent=msg;err.classList.add('show');}}
+function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){x.disabled=false;x.removeAttribute('data-sm-busy')});input.disabled=false;btn.disabled=false;btn.textContent=btnLabel();if(msg){smMeasure('sm_checkout_error');err.textContent=msg;err.classList.add('show');}}
 })();
 </script>
 <script>
@@ -1110,17 +1112,17 @@ function reset(msg){btn.disabled=false;btn.textContent=btnLabel();if(msg){smMeas
  },5000);
 })();
 </script>
-<script id="sm-free-draft-v1">
+<script id="sm-free-draft-v2">
 (function(){
  
 const draftKey='smDraftDec26v1';
 function readDrafts(){
  try{const x=JSON.parse(sessionStorage.getItem(draftKey));
- if(x && x.until>Date.now() && Array.isArray(x.rows)&&x.rows.length<=6&&x.rows.every(r=>r&&typeof r.name==='string'&&r.name.length<=30&&typeof r.text==='string'&&r.text.length<=2400))return x.rows;
+ if(x && x.until>Date.now() && Array.isArray(x.rows)&&x.rows.length<=6&&x.rows.every(r=>r&&typeof r.name==='string'&&r.name.length<=30&&typeof r.text==='string'&&r.text.length<=2400&&[r.hints,r.base].every(h=>!h||(Array.isArray(h)&&h.length===3&&h.every(v=>typeof v==='string'&&v.length<=100)))))return x.rows;
  sessionStorage.removeItem(draftKey)}catch(e){}return []
 }
 function keepDrafts(rows){
- try{sessionStorage.removeItem(draftKey);if(rows.some(r=>r.text.trim()))sessionStorage.setItem(draftKey,JSON.stringify({until:Date.now()+86400000,rows:rows.map(r=>({name:r.name,text:r.text}))}));return true}catch(e){return false}
+ try{if(rows.some(r=>r.text.trim()))sessionStorage.setItem(draftKey,JSON.stringify({until:Date.now()+86400000,rows:rows.map(r=>({name:r.name,text:r.text,hints:r.hints,base:r.base,dirty:r.dirty,entered:r.entered}))}));else sessionStorage.removeItem(draftKey);return true}catch(e){return false}
 }
 async function copyDraft(field,status){
  if(!field.value.trim()){status.textContent='Add some words first.';return}
@@ -1130,7 +1132,7 @@ async function copyDraft(field,status){
 
  const box=document.getElementById('names'),qty=document.getElementById('qty'),tag=document.getElementById('tagName'),form=document.getElementById('buyForm');
  if(!box||!form||!qty||!tag||!document.getElementById('vn0')||window.__smPaid)return;
- const rows=(window.smCancelled||performance.getEntriesByType('navigation')[0]?.type==='reload')?readDrafts():[], byId=id=>document.getElementById(id);
+ const restore=window.smCancelled||performance.getEntriesByType?.('navigation')[0]?.type==='reload';const rows=restore?readDrafts():[], byId=id=>document.getElementById(id);
  function track(event){try{if(window.smAttributionAllowed&&window.smAttributionAllowed()&&!window.smTrackingTestEmail(byId('email').value))(window.dataLayer=window.dataLayer||[]).push({event})}catch(e){}}
  const wordCount=s=>s.trim().split(/\s+/).filter(Boolean).length;
  function compose(name,proud,love,character,i){
@@ -1166,23 +1168,52 @@ async function copyDraft(field,status){
  const count=()=>{const n=wordCount(field.value);find('.sd-count').textContent=n+' words · '+(n>=160&&n<=180?'Studio checks wording and timing before recording.':'Studio can adjust the length with you before recording.')};
  const name=()=>input.value.trim().replace(/\s+/g,' ');
  if(inputs.length>1)byId('sd-qty').open=true;const active=()=>row.text&&row.name===name();
+ const readHints=()=>[proud.value,love.value,speaker.value];
+ const applyHints=h=>{if(h)[proud.value,love.value,speaker.value]=h};
+ const options=document.createElement('div');options.className='sd-actions';options.hidden=true;
+ options.innerHTML='<button type="button">Keep original draft</button><button type="button">Continue without draft</button>';
+ info.after(options);
+ const [undo,discard]=options.querySelectorAll('button');
  function checkName(){
- info.textContent=row.text&&!active()?'Your draft is for '+row.name+'. Restore that name to use it or write a new draft.':'';
- if(row.text){show(!!active());make.textContent='Write a new draft';persist()}
+ row.entered=input.value;
+ const changed=!!row.text&&(!active()||row.dirty);
+ options.hidden=!changed;
+ info.textContent=row.text&&!active()?'Your saved script is for '+row.name+'. Write a new one for this name or choose below.':changed?'These details have changed. Update the script to include them.':'';
+ if(row.text){show(!changed);make.textContent='Update my draft';persist()}
  }
  input.addEventListener('input',checkName);input.addEventListener('sm-name',checkName);
- if(row.text){field.value=row.text;count();checkName()}if(row.hints){[proud.value,love.value,speaker.value]=row.hints}pane.addEventListener('input',()=>{row.hints=[proud.value,love.value,speaker.value]})
- function update(){if(!field.value.trim()){find('.sd-feedback').textContent='Empty draft. Type your message or choose Change details.'}row.name=name();row.text=field.value;count();persist();if(field.value.trim())find('.sd-feedback').textContent=''}
+ applyHints(row.hints);
+ if(row.text){
+ if(!row.hints&&row.text.includes('Mrs Claus'))speaker.value='Mrs Claus';
+ field.value=row.text;count();checkName()
+ }
+ function details(){
+ row.hints=readHints();
+ if(!row.text)return;
+ row.dirty=JSON.stringify(row.hints)!==JSON.stringify(row.base);
+ checkName();
+ }
+ fields.addEventListener('input',details);speaker.addEventListener('change',details);
+ undo.onclick=()=>{input.value=row.name;input.setAttribute('data-hero','0');row.dirty=false;applyHints(row.base);row.hints=readHints();checkName()};
+ discard.onclick=()=>{row.text='';row.dirty=false;field.value='';info.textContent='You can personalise after payment.';options.hidden=true;show(false);persist();make.textContent='Write my free script';byId('sdSkip').click()};
+ pane.checkDraft=()=>{
+ if(!row.text||active()&&!row.dirty)return true;
+ checkName();info.tabIndex=-1;info.focus({preventScroll:true});info.scrollIntoView({block:'center'});return false
+ };
+ function update(){
+ row.name=name();row.entered=input.value;row.text=field.value;count();persist();
+ find('.sd-feedback').textContent=field.value.trim()?'':'Empty draft. Add words or choose Change details.';
+ }
  field.addEventListener('input',update);
  find('.sd-next').onclick=()=>{const next=byId('vn'+(i+1));if(next){next.scrollIntoView({block:'center'});next.focus({preventScroll:true})}else byId('sdSkip').click()};if(i+1<inputs.length)find('.sd-next').textContent='Next recipient';copy.onclick=()=>copyDraft(field,find('.sd-feedback'));
- change.onclick=()=>{show(false);make.textContent='Replace draft with new script';info.textContent='Writing again replaces the current draft.';proud.focus()};
+ change.onclick=()=>{row.base=row.base||readHints();show(false);options.hidden=false;make.textContent='Replace draft with new script';info.textContent='Writing again replaces the current draft.';proud.focus()};
  make.onclick=()=>{
  const n=name(),clean=v=>v.trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');
  let a=clean(proud.value).replace(/^(?:i.m proud of you for |you are |you.re )/i,''),b=clean(love.value).replace(/^(?:you love |loves? )/i,'');
- if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,19}$/.test(n)){info.textContent='Use a first name or nickname of up to 20 letters for this draft.';input.focus();return}
+ if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,19}$/.test(n)||n.split(' ').length>2){info.textContent='Use a first name or nickname of up to 20 characters, with at most two words.';input.focus();return}
  if(/https?:|www\.|@|[<>]|\d{3}/i.test(a+' '+b)||wordCount(a+' '+b)>20){info.textContent='Use up to 20 words in total, without contact details or links.';return}
  if(a&&/^[A-Z][a-z]+ing\b/.test(a))a=a.charAt(0).toLowerCase()+a.slice(1);
- field.value=compose(n,a,b,speaker.value,i);show(true);info.textContent='';update();track('sm_draft_created');
+ row.hints=readHints();row.base=row.hints.slice();row.dirty=false;options.hidden=true;field.value=compose(n,a,b,speaker.value,i);show(true);info.textContent='';update();track('sm_draft_created');
  result.scrollIntoView({block:'start',behavior:'instant'})
  };
  pane.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();make.click()}});
@@ -1190,17 +1221,24 @@ async function copyDraft(field,status){
  });
  if(rows.some(r=>r.text))persist()
  }
- if((window.smCancelled||performance.getEntriesByType('navigation')[0]?.type==='reload')&&rows.length&&rows.some(r=>r.text)&&!new URLSearchParams(location.search).has('q')){
+ if(restore&&rows.length&&rows.some(r=>r.text)){
  qty.value=String(rows.length);qty.dispatchEvent(new Event('change'));
- rows.forEach((r,i)=>{if(byId('vn'+i))byId('vn'+i).value=r.name});
+ rows.forEach((r,i)=>{if(byId('vn'+i))byId('vn'+i).value=typeof r.entered==='string'?r.entered:r.name});
  }
  paint();
  new MutationObserver(()=>{if(!byId('sd0'))paint()}).observe(box,{childList:true});
  tag.addEventListener('input',()=>{const n=byId('vn0');if(n&&(n.getAttribute('data-hero')==='1'||!n.value))n.dispatchEvent(new Event('sm-name'))});
- form.addEventListener('submit',()=>{
- if(!rows.some(r=>r.text))return;const current=rows.slice(0,+qty.value).map((r,i)=>r&&r.name===byId('vn'+i).value.trim().replace(/\s+/g,' ')?r:{name:byId('vn'+i).value.trim(),text:''});
- keepDrafts(current);if(current.some(r=>r.text))track('sm_draft_checkout')
+ form.addEventListener('submit',e=>{
+ for(const pane of box.querySelectorAll('.sd')){
+ if(pane.checkDraft&&!pane.checkDraft()){e.preventDefault();e.stopImmediatePropagation();return}
+ }
  },true);
+ form.addEventListener('sm-ready-to-pay',()=>{
+ const current=Array.from(box.querySelectorAll('input[id^=vn]'),(input,i)=>{
+ const r=rows[i];return r&&r.text&&!r.dirty&&r.name===input.value.trim().replace(/\s+/g,' ')?r:{name:input.value.trim(),text:''}
+ });
+ keepDrafts(current);if(current.some(r=>r.text.trim()))track('sm_draft_checkout')
+ });
  byId('sdSkip').onclick=()=>{byId('sd-pay').scrollIntoView({block:'start'});byId('name').focus({preventScroll:true})};document.documentElement.classList.add('sd-ready');
 })();
 </script>
