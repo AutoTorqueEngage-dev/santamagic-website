@@ -1379,13 +1379,13 @@ field.addEventListener('input',title);
  writing=true;make.disabled=true;make.textContent='Writing your message…';info.textContent='Santa is working on your story. This can take a few seconds.';
  metric('sm_draft_requested');
  let story='',fallback=false;
- try{story=await writeStory(n,a,b,speakerNow)}
+ try{story=a||b?await writeStory(n,a,b,speakerNow):compose(n,a,b,speakerNow,i)}
  catch(e){fallback=true;story=compose(n,a,b,speakerNow,i)}
  finally{writing=false;make.disabled=false;make.textContent=row.text?'Update my draft':'Write my free script'}
  if(!pane.isConnected||n!==name()||JSON.stringify(readHints())!==original){info.textContent='Your details changed. Tap again to use the latest version.';return}
  row.hints=readHints();row.base=row.hints.slice();row.dirty=false;options.hidden=true;field.value=story;show(true);info.textContent='';update();title();
  if(fallback){find('.sd-feedback').textContent='The AI writer was unavailable. Here’s an editable starter script. You can personalise it further in Studio.';metric('sm_draft_fallback')}
- else metric('sm_draft_ai');
+ else if(a||b)metric('sm_draft_ai');else metric('sm_draft_starter');
  track('sm_draft_created');metric('sm_draft_created');
  result.scrollIntoView({block:'start',behavior:'instant'})
  };
