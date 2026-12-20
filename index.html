@@ -185,7 +185,25 @@ window.smOrderGuard={eligibleQty:eligibleQty,match:match,remember:remember,paid:
  window.smCheckoutAttribution=function(checkoutUrl){var x={t:Date.now(),optout:0};try{try{var u=new URL(checkoutUrl);if(u.origin==='https://checkout.stripe.com'&&!u.username&&!u.password){var sm=u.pathname.match(/(?:^|\/)(cs_(?:live|test)_[A-Za-z0-9]+)(?:\/|$)/);if(sm)x.session_id=sm[1];}}catch(e){}if(!allowed()){x.optout=1;}else{var z=load();if(!Object.keys(z).length)z=a;var c=cookie('_fbc'),p=cookie('_fbp');if(!z.fbc&&fbc(c))z.fbc=c;if(fbp(p))z.fbp=p;Object.keys(z).forEach(function(k){x[k]=z[k];});}var j=JSON.stringify(x),out='';for(var i=0;i<j.length;i++){out+=('0'+j.charCodeAt(i).toString(16)).slice(-2);}return out;}catch(e){return '';}}; 
 })();
 </script>
-<!-- Meta Pixel Code --><script>if(window.smAttributionAllowed&&window.smAttributionAllowed()){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1744420550588132', (function(){var d={};try{var e=sessionStorage.getItem('smEm');if(e&&!window.smTrackingTestEmail(e)){d.em=e;}}catch(x){}return d;})()); fbq('track', 'PageView');}</script><!-- End Meta Pixel Code -->
+<script>
+(function(){
+ window.smMetaEligible=function(email){
+  try{
+   var query=new URLSearchParams(location.search);
+   if(query.get('utm_medium')==='qa'||query.get('utm_source')==='sm_qa')sessionStorage.setItem('smExcludeQA','1');
+   return !!(window.smAttributionAllowed()&&!sessionStorage.getItem('smExcludeQA')&&!window.smTrackingTestEmail(email||sessionStorage.getItem('smEm')||''));
+  }catch(e){return false}
+ };
+ var sent=false;
+ window.smDraftInterest=function(){
+  try{
+   if(sent||!window.fbq||!window.smMetaEligible(document.getElementById('email').value))return;
+   fbq('track','CustomizeProduct',{content_type:'product',content_ids:['santa_video']});sent=true;
+  }catch(e){}
+ };
+})();
+</script>
+<!-- Meta Pixel Code --><script>if(window.smMetaEligible()){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1744420550588132', (function(){var d={};try{var e=sessionStorage.getItem('smEm');if(e&&!window.smTrackingTestEmail(e)){d.em=e;}}catch(x){}return d;})()); fbq('track', 'PageView');}</script><!-- End Meta Pixel Code -->
 <script id="sm-search-measurement">
 (function(){
   if(!window.smAttributionAllowed?.())return;
@@ -1040,8 +1058,8 @@ form.addEventListener('submit',async function(e){
  if(q===1){pn='Santa Magic personalised video'+(named[0]?' for '+named[0]:'');}
  else{pn=q+' Santa Magic personalised videos'+(named.length?' for '+(miss?names.map((n,i)=>n||'#'+(i+1)).join(', '):joinNames(named)):'');}
  var pd=(q===1?'Up to 90 seconds, written with you.':'One video for each person, up to 90 seconds each and written with you. A$14.95 per video.')+' Use your emailed Studio code to review your draft or start fresh. Video usually arrives within 15 minutes of voice approval. Full refund on request within 30 days before script approval.';
- try{var smEm=String(v).trim().toLowerCase();if(window.smAttributionAllowed&&window.smAttributionAllowed())sessionStorage.setItem('smEm',smEm);if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(smEm))){fbq('init','1744420550588132',{em:smEm});}}catch(x){}  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
- try{if(window.smAttributionAllowed()&&!window.smTrackingTestEmail(v)&&!sessionStorage.getItem('smExcludeQA')){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});}if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(v))){fbq('track','InitiateCheckout',{value:amount,currency:'AUD'});}}catch(x){}
+ try{var smEm=String(v).trim().toLowerCase();if(window.smAttributionAllowed&&window.smAttributionAllowed())sessionStorage.setItem('smEm',smEm);}catch(x){}  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
+ try{if(window.smAttributionAllowed()&&!window.smTrackingTestEmail(v)&&!sessionStorage.getItem('smExcludeQA')){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});}}catch(x){}
 
  btn.disabled=true;btn.textContent='Opening secure checkout';
  form.querySelectorAll('input,select,textarea,button:not(#buyBtn)').forEach(function(x){if(!x.disabled){x.disabled=true;x.setAttribute('data-sm-busy','1')}});
@@ -1064,12 +1082,17 @@ form.addEventListener('submit',async function(e){
    if(checkoutMatch&&window.smAttributionAllowed()&&!window.smTrackingTestEmail(v))
      sessionStorage.setItem('smCheckoutSession21',checkoutMatch[1]);
    else sessionStorage.removeItem('smCheckoutSession21');}catch(e){}
+   try{
+    if(checkoutMatch&&window.fbq&&window.smMetaEligible(v)){
+     fbq('track','InitiateCheckout',{value:amount,currency:'AUD',num_items:q});
+    }
+   }catch(e){}
    smMeasure('sm_checkout_created');window.smStage?.('sm_checkout_created');
    if(window.smOrderGuard)await Promise.race([window.smOrderGuard.remember(url.href,v,names),new Promise(function(done){setTimeout(done,900);})]);
    var forwarded=false;
    function forward(token){
      if(forwarded)return;forwarded=true;
-      try{var RW='https://paymegpt.com/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{...(window.smBindDrafts?window.smBindDrafts(url.href):{}),sm_resume_token:token,sm_final_optin:document.getElementById('smFinalOpt').checked?'yes-v1':'no',checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|'),checkout_attr:(window.smCheckoutAttribution?window.smCheckoutAttribution(url.href):'')}});if(!navigator.sendBeacon||!navigator.sendBeacon(RW,rb)){fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
+      if(!/^smqa\+test[0-9]+@example\.com$/i.test(v))try{var RW='https://paymegpt.com/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{...(window.smBindDrafts?window.smBindDrafts(url.href):{}),sm_resume_token:token,sm_final_optin:document.getElementById('smFinalOpt').checked?'yes-v1':'no',checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|'),checkout_attr:(window.smCheckoutAttribution?window.smCheckoutAttribution(url.href):'')}});if(!navigator.sendBeacon||!navigator.sendBeacon(RW,rb)){fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
      form.dispatchEvent(new Event('sm-ready-to-pay'));smMeasure('sm_checkout_redirect');window.smStage?.('sm_checkout_redirect');
      location.assign(url.href);
    }
@@ -1386,7 +1409,7 @@ field.addEventListener('input',title);
  row.hints=readHints();row.base=row.hints.slice();row.dirty=false;options.hidden=true;field.value=story;show(true);info.textContent='';update();title();
  if(fallback){find('.sd-feedback').textContent='The AI writer was unavailable. Here’s an editable starter script. You can personalise it further in Studio.';metric('sm_draft_fallback')}
  else if(a||b)metric('sm_draft_ai');else metric('sm_draft_starter');
- track('sm_draft_created');metric('sm_draft_created');
+ track('sm_draft_created');metric('sm_draft_created');window.smDraftInterest?.();
  result.scrollIntoView({block:'start',behavior:'instant'})
  };
  pane.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();make.click()}});
