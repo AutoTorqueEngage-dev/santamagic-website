@@ -74,9 +74,15 @@ window.smOrderGuard={eligibleQty:eligibleQty,match:match,remember:remember,paid:
     method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
     body:JSON.stringify({sessionId:sid})
   }).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  var finishMeasurement, measurementDone=new Promise(function(resolve){finishMeasurement=resolve;});
   window.addEventListener('DOMContentLoaded',function(){
     try{history.replaceState(null,'',location.pathname);}catch(e){}
-    setTimeout(function(){location.replace('https://santamagic.com.au/studio/');},2600);
+    // Wait for verified payment and tag dispatch; never delay a customer indefinitely.
+    var minimum=new Promise(function(resolve){setTimeout(resolve,2600);});
+    var maximum=new Promise(function(resolve){setTimeout(resolve,8500);});
+    Promise.race([Promise.all([minimum,measurementDone]),maximum]).then(function(){
+      location.replace('https://santamagic.com.au/studio/');
+    });
   });
   document.addEventListener('smAttributionReady',async function(){
     try{
@@ -85,7 +91,6 @@ window.smOrderGuard={eligibleQty:eligibleQty,match:match,remember:remember,paid:
       var em=sessionStorage.getItem('smEm')||'';
       var qty=known?Number(sessionStorage.getItem('smQty')):await window.smOrderGuard?.eligibleQty(sid);
       if(known){sessionStorage.removeItem('smEm');sessionStorage.removeItem('smQty');sessionStorage.removeItem('smCheckoutSession21');}
-      if(window.smOrderGuard&&(!info||(!info.error&&info.success!==false&&info.paid!==false&&!/unpaid|failed|expired/.test(info.payment_status||info.status||''))))window.smOrderGuard.paid(sid);
       if(!info||info.error||info.success===false||info.paid===false)return;
       var item=info.session||info.data?.session||info.data||info;
       var status=item.payment_status||item.paymentStatus||info.payment_status||info.paymentStatus;
@@ -93,6 +98,8 @@ window.smOrderGuard={eligibleQty:eligibleQty,match:match,remember:remember,paid:
       if(info.livemode===false||info.refunded||info.amount_refunded>0||item.paid===false||item.livemode===false||item.refunded||item.amount_refunded>0||item.success===false)return;
       var ref=item.sessionId||item.session_id||(/^cs_/.test(item.id||'')?item.id:null);
       if(ref&&ref!==sid||!/^cs_live_/.test(sid))return;
+      // Only mark an order as paid after the confirmation endpoint confirms live payment.
+      if(window.smOrderGuard)await window.smOrderGuard.paid(sid);
       var cents=Number(item.amount_total??item.amountTotal??item.amountCents??item.amount_cents??(qty*1495));
       if(!window.smAttributionAllowed()||window.smTrackingTestEmail(em)||sessionStorage.getItem('smExcludeQA')||!qty||(known&&!em))return;
       if(String(item.currency||'AUD').toUpperCase()!=='AUD'||!(qty>=1&&qty<=6&&Number.isInteger(qty))||cents!==qty*1495)return;
@@ -105,8 +112,8 @@ window.smOrderGuard={eligibleQty:eligibleQty,match:match,remember:remember,paid:
       try{localStorage.setItem(key,String(Date.now()+7*86400000));}catch(e){}
       window.dataLayer=window.dataLayer||[];
       window.dataLayer.push({event:'purchase',ecommerce:{transaction_id:sid,currency:'AUD',value:cents/100,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:qty}]}});
-      if(window.smSaleTag)window.smSaleTag(id,cents/100);
-    }catch(e){}
+      if(window.smSaleTag)await window.smSaleTag(id,cents/100);
+    }catch(e){}finally{finishMeasurement();}
   },{once:true});
 })();
 </script>
@@ -221,8 +228,13 @@ window.smOrderGuard={eligibleQty:eligibleQty,match:match,remember:remember,paid:
     document.head.appendChild(el);
     window.smSaleTag=function(id,value){
       if(!window.smAttributionAllowed()||!id||!(value>0))return;
-      cmd('event','conversion',{send_to:'AW-18642422070/nTFBCKyymc8dELaSs7lF',transaction_id:id,value:value,currency:'AUD',
-        page_location:'https://santamagic.com.au/',page_referrer:'',page_title:'Santa Magic'});
+      return new Promise(function(resolve){
+        var timeout=setTimeout(resolve,1700);
+        function done(){clearTimeout(timeout);resolve();}
+        cmd('event','conversion',{send_to:'AW-18642422070/nTFBCKyymc8dELaSs7lF',transaction_id:id,value:value,currency:'AUD',
+          page_location:'https://santamagic.com.au/',page_referrer:'',page_title:'Santa Magic',
+          event_callback:done,event_timeout:1500});
+      });
     };
   }catch(e){}
 })();
