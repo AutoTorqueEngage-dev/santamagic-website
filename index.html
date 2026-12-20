@@ -215,6 +215,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
 .sd p:empty{display:none}
 #buyForm .sd-fields input,#buyForm .sd-fields select{display:block;margin-top:5px;font-size:16px}
 #buyForm .sd-fields button{margin-top:4px}
+#buyForm .sd-next,#buyForm #buyBtn{white-space:normal;height:auto;min-height:52px;overflow-wrap:anywhere;line-height:1.25;padding:14px 12px;max-width:100%;width:100%}#buyForm input,#buyForm select,#buyForm textarea{font-size:16px}#buyForm .sd textarea{max-height:34vh}#buyForm .sd-result{scroll-margin-top:72px}#buyForm .sd .sd-note{font-size:14px}#buyForm .sd .sd-handoff{font-size:15px}#buyForm button{touch-action:manipulation}#buyForm .sd button:disabled{opacity:.75}
 #buyForm .sd-fields button,.sd-actions button{white-space:normal;overflow-wrap:anywhere}
 #buyForm .sd-fields .sd-note{font-size:14px}
 #buyForm .sd-fields label{margin-top:12px}
@@ -710,7 +711,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
   </div>
   <ol class="steps">
    <li><h3>Try a free script</h3><p>Write and edit a draft here, or skip ahead. Pay for your video when ready and we’ll email your Studio code.</p><span class="time">1 minute</span></li>
-   <li><h3>Tell Santa about them</h3><p>Choose a character and voice, then paste your draft into Studio or share a few highlights from their year.</p><span class="time">About 5 minutes</span></li>
+   <li><h3>Tell Santa about them</h3><p>Choose a character and voice, then review your draft in Studio or share a few highlights from their year.</p><span class="time">About 5 minutes</span></li>
    <li><h3>Make it just right</h3><p>Read the script, ask for changes, then hear it read aloud before anything is recorded.</p><span class="time">A few minutes</span></li>
    <li><h3>Press play together</h3><p>After you approve the voice preview, your video usually arrives by email within 15 minutes, ready to download and keep.</p><span class="time">Within 15 minutes</span></li>
   </ol>
@@ -830,7 +831,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
     <div id="names"></div>
     <p class="fine" hidden id="namesHint" style="text-align:left;margin:6px 0 0"></p>
     <p class="add-more" id="addMore"><span id="addMoreLead"></span> <button type="button" id="addBtn">+ Add another video (A$14.95)</button></p>
-    <h3 id="sd-pay" class="sd-preview-only">Order your video</h3><label for="name">Your first name</label>
+    <h3 id="sd-pay" class="sd-preview-only">Order your video</h3><label for="name">Your first name (optional)</label>
     <input id="name" name="name" type="text" autocomplete="given-name" autocapitalize="words" placeholder="e.g. Sarah">
     <label for="email">Your email for your order code</label>
     <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
@@ -844,7 +845,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
      <button type="button" id="smSeparate">Buy another video</button>
      <button type="button" id="smReview">Back to my details</button>
     </dialog>
-    <div class="sm-checkout-confidence"><strong>What happens after payment?</strong><p>We’ll email your Studio code. Paste your draft or start fresh, approve the script and hear the voice. Your video usually arrives within 15 minutes of voice approval.</p><p>Request a full refund within 30 days for any script you haven’t approved.</p></div>
+    <div class="sm-checkout-confidence"><strong>What happens after payment?</strong><p>We’ll email your Studio code. Verify your order, choose a voice and review your script. If a draft is missing, paste your saved copy. Your video usually arrives within 15 minutes of voice approval.</p><p>Request a full refund within 30 days for any script you haven’t approved.</p></div>
     <button class="btn btn-red" type="submit" id="buyBtn" disabled>Continue to secure payment</button>
     <p class="err" id="err" role="alert">Enter a valid email address. Your order code is sent there.</p>
     <p class="fine sm-payment-trust">Secure one-time payment by Stripe. No account required.</p>
@@ -959,7 +960,7 @@ form.addEventListener('submit',async function(e){
  e.preventDefault();
  if(btn.disabled||pending)return;
  var v=email.value.trim();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent='Enter a valid email address. Your order code is sent there.';err.classList.add('show');email.focus();return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){window.smStage?.('sm_email_error');err.textContent='Enter a valid email address. Your order code is sent there.';err.classList.add('show');email.focus();return;}
  err.classList.remove('show');
  if(!window.fetch||!window.AbortController){reset('Payment is still loading. Please try again in a moment.');smMeasure('sm_checkout_unavailable');return;}
  var q=qtyNow(),amount=Math.round(q*PRICE_C)/100,names=[].map.call(namesBox.querySelectorAll('input[id^=vn]'),function(i){return clean(i.value);});
@@ -970,7 +971,7 @@ form.addEventListener('submit',async function(e){
  var named=names.filter(function(n){return n;}),miss=q-named.length,pn;
  if(q===1){pn='Santa Magic personalised video'+(named[0]?' for '+named[0]:'');}
  else{pn=q+' Santa Magic personalised videos'+(named.length?' for '+(miss?names.map((n,i)=>n||'#'+(i+1)).join(', '):joinNames(named)):'');}
- var pd=(q===1?'Up to 90 seconds, written with you.':'One video for each person, up to 90 seconds each and written with you. A$14.95 per video.')+' Use your emailed Studio code to paste a draft or start fresh. Video usually arrives within 15 minutes of voice approval. Full refund on request within 30 days before script approval.';
+ var pd=(q===1?'Up to 90 seconds, written with you.':'One video for each person, up to 90 seconds each and written with you. A$14.95 per video.')+' Use your emailed Studio code to review your draft or start fresh. Video usually arrives within 15 minutes of voice approval. Full refund on request within 30 days before script approval.';
  try{var smEm=String(v).trim().toLowerCase();if(window.smAttributionAllowed&&window.smAttributionAllowed())sessionStorage.setItem('smEm',smEm);if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(smEm))){fbq('init','1744420550588132',{em:smEm});}}catch(x){}  try{sessionStorage.setItem('smQty',String(q));}catch(x){}
  try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'AUD',value:amount,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:q}]}});if(window.fbq&&window.smAttributionAllowed&&window.smAttributionAllowed()&&!(window.smTrackingTestEmail&&window.smTrackingTestEmail(v))){fbq('track','InitiateCheckout',{value:amount,currency:'AUD'});}}catch(x){}
 
@@ -991,13 +992,13 @@ form.addEventListener('submit',async function(e){
    var url=new URL(d.checkoutUrl);
    if(url.origin!=='https://checkout.stripe.com'||url.username||url.password)throw new Error('Invalid payment destination');
    clearTimeout(timer);
-   smMeasure('sm_checkout_created');
+   smMeasure('sm_checkout_created');window.smStage?.('sm_checkout_created');
    if(window.smOrderGuard)await Promise.race([window.smOrderGuard.remember(url.href,v,names),new Promise(function(done){setTimeout(done,900);})]);
    var forwarded=false;
    function forward(token){
      if(forwarded)return;forwarded=true;
-      try{var RW='https://paymegpt.com/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{sm_resume_token:token,sm_final_optin:document.getElementById('smFinalOpt').checked?'yes-v1':'no',checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|'),checkout_attr:(window.smCheckoutAttribution?window.smCheckoutAttribution(url.href):'')}});if(!navigator.sendBeacon||!navigator.sendBeacon(RW,rb)){fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
-     form.dispatchEvent(new Event('sm-ready-to-pay'));smMeasure('sm_checkout_redirect');
+      try{var RW='https://paymegpt.com/api/webhooks/flow/10650/9d142985875c6db396d2a14d6d121a0ae594fab949ac1c910b8455703b2f2a00',rb=JSON.stringify({contactEmail:v,contactName:document.getElementById('name').value.trim().slice(0,40),channel:'webchat',data:{...(window.smBindDrafts?window.smBindDrafts(url.href):{}),sm_resume_token:token,sm_final_optin:document.getElementById('smFinalOpt').checked?'yes-v1':'no',checkout_qty:String(q),checkout_names:names.map(function(n){return n||'-';}).join('|'),checkout_attr:(window.smCheckoutAttribution?window.smCheckoutAttribution(url.href):'')}});if(!navigator.sendBeacon||!navigator.sendBeacon(RW,rb)){fetch(RW,{method:'POST',body:rb,keepalive:true,mode:'no-cors'});}}catch(x){}
+     form.dispatchEvent(new Event('sm-ready-to-pay'));smMeasure('sm_checkout_redirect');window.smStage?.('sm_checkout_redirect');
      location.assign(url.href);
    }
    setTimeout(function(){forward('none');},1000);
@@ -1025,7 +1026,7 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
  var heroOn=true,orderOn=false;
  function upd(){bar.classList.toggle('show',!heroOn&&!orderOn);}
  new IntersectionObserver(function(e){heroOn=e[0].isIntersecting;upd();}).observe(hero);
- new IntersectionObserver(function(e){orderOn=e[0].isIntersecting;upd();},{threshold:0.15}).observe(order);
+ new IntersectionObserver(function(e){orderOn=e[0].isIntersecting;upd();},{threshold:0}).observe(order);
 })();
 </script>
 
@@ -1134,6 +1135,58 @@ async function copyDraft(field,status){
  if(!box||!form||!qty||!tag||!document.getElementById('vn0')||window.__smPaid)return;
  const restore=window.smCancelled||performance.getEntriesByType?.('navigation')[0]?.type==='reload';const rows=restore?readDrafts():[], byId=id=>document.getElementById(id);
  function track(event){try{if(window.smAttributionAllowed&&window.smAttributionAllowed()&&!window.smTrackingTestEmail(byId('email').value))(window.dataLayer=window.dataLayer||[]).push({event})}catch(e){}}
+
+const byEmail=()=>byId('email').value;
+function metric(event){
+ try{
+ if(!window.smAttributionAllowed?.()||window.smTrackingTestEmail(byEmail())||window.__smPaid)return;
+ window.smGaEvents=window.smGaEvents||[];
+ (function(){window.smGaEvents.push(arguments)})('event',event,{send_to:'G-5F9VTWWEZT',page_location:'https://santamagic.com.au/',page_referrer:'',page_title:'Santa Magic',allow_google_signals:false,allow_ad_personalization_signals:false});
+ }catch(e){}
+}
+window.smStage=metric;
+let attempts=0;
+async function writeStory(n,a,b,speaker){
+ const control=new AbortController(),timer=setTimeout(()=>control.abort(),14500);
+ try{
+ if(++attempts>12)throw Error();
+ const story={speaker,recipient:'RECIPIENT',proud:a,loves:b};
+ const key=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(36)).join('');
+ const r=await fetch('https://paymegpt.com/api/responses/v3',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({widgetId:66620359,trackingId:'vis_'+Date.now()+'_'+key,currentUrl:'https://santamagic.com.au/',stream:false,messages:[{role:'user',content:JSON.stringify(story)}]})});
+ if(!r.ok)throw Error();
+ const d=await r.json(),t=String(d.text||'').trim();
+ if(!d.success||!/^Hello, RECIPIENT[!,\.]/i.test(t)||!t.slice(0,145).includes(speaker)||!(/Merry Christmas/i.test(t.slice(-175)))||wordCount(t)<100||wordCount(t)>180||t.length>1900||/[<>@{}\[\]*]|https?:|www\.|\d{3}|I promise|I.ll bring you|under your tree|your address/i.test(t))throw Error();
+ return t.replace(/RECIPIENT/gi,()=>n)
+ }finally{clearTimeout(timer)}
+}
+function collect(){
+ return Array.from(box.querySelectorAll('input[id^=vn]'),(el,i)=>{
+ const r=rows[i];return r&&r.text.trim()&&!r.dirty&&r.name===el.value.trim().replace(/\s+/g,' ')?r:{name:el.value.trim(),text:''}
+ })
+}
+window.smBindDrafts=function(url){
+ const packet={sm_booking:'none'};
+ for(let i=1;i<=6;i++)packet['sm_text_'+i]='none';
+ try{
+ const sid=new URL(url).pathname.match(/\/(cs_live_[A-Za-z0-9]{10,240})(?:\/|$)/)?.[1];
+ if(!sid)return packet;
+ let sent=false;
+ collect().forEach((r,i)=>{
+ if(!r.text.trim()||r.text.length>2400||/[{}<>@]|\x60|https?:|www\.|\d{5}/i.test(r.text))return;
+ packet['sm_text_'+(i+1)]=r.text.trim();sent=true
+ });
+ if(sent)packet.sm_booking=sid;
+ }catch(e){}
+ return packet
+};
+function refreshTitle(){
+ const valid=collect(),one=valid.length===1&&valid[0].text.trim(),btn=byId('buyBtn');
+ if(!btn.disabled)btn.textContent=one?'Continue to secure payment · A$14.95':'Continue to secure payment · A$'+(valid.length*14.95).toFixed(2);
+ byId('sd-pay').textContent=one?'Make '+valid[0].name+'’s video':'Order your video';
+}
+form.addEventListener('input',()=>queueMicrotask(refreshTitle));
+form.addEventListener('change',()=>queueMicrotask(refreshTitle));
+
  const wordCount=s=>s.trim().split(/\s+/).filter(Boolean).length;
  function compose(name,proud,love,character,i){
  const scenes=[
@@ -1152,7 +1205,7 @@ async function copyDraft(field,status){
  }
  function persist(){
  const ok=keepDrafts(rows.slice(0,+qty.value).map((r,i)=>!r.text?{name:byId('vn'+i)?.value||'',text:''}:r));
- document.querySelectorAll('.sd-handoff').forEach(el=>el.textContent=ok?'Keep this tab open through payment. Then copy your draft into the Studio chat. Switching devices? Copy it to your notes first.':'This browser can’t save your draft. Copy it to your notes before payment, then paste it into Studio.');
+ document.querySelectorAll('.sd-handoff').forEach(el=>el.textContent=ok?'Saved in this tab. At checkout we’ll send your draft to Studio for matching. Keep this tab open as a backup. You’ll approve the script and voice before recording.':'This browser can’t save your draft. Copy it to your notes before payment, then paste it into Studio.');
  return ok
  }
  function paint(){
@@ -1161,7 +1214,7 @@ async function copyDraft(field,status){
  if(byId('sd'+i))return;
  const row=rows[i]||(rows[i]={name:'',text:''});
  const pane=document.createElement('div');pane.className='sd';pane.id='sd'+i;
- pane.innerHTML='<div class="sd-fields"><label>I’m proud of you for… <span>Optional</span><input type="text" autocomplete="off" maxlength="95" placeholder="e.g. learning to ride a bike"></label><label>I hear you love… <span>Optional</span><input type="text" autocomplete="off" maxlength="55" placeholder="e.g. drawing dragons"></label><label>Message from<select><option>Santa</option><option>Mrs Claus</option></select></label><p class="sd-note">First names only. No schools or addresses. You can skip the draft and personalise after payment.</p><button type="button" class="btn btn-red sd-make">Write my free script</button></div><p class="sd-status" role="status"></p><div class="sd-result" hidden><label>Your draft · edit any words below<textarea rows="10" maxlength="2400" autocomplete="off"></textarea></label><p class="sd-count"></p><div class="sd-actions"><button type="button">Copy script</button><button type="button">Change details</button></div><p class="sd-handoff"></p><button type="button" class="sd-next btn btn-red">Continue to video checkout</button><p class="sd-feedback" role="status"></p></div>';
+ pane.innerHTML='<div class="sd-fields"><label>I’m proud of you for… <span>Optional</span><input type="text" autocomplete="off" maxlength="95" placeholder="e.g. learning to ride a bike"></label><label>I hear you love… <span>Optional</span><input type="text" autocomplete="off" maxlength="55" placeholder="e.g. drawing dragons"></label><label>Message from<select><option>Santa</option><option>Mrs Claus</option></select></label><p class="sd-note">An AI writer uses your optional details. Leave out surnames, schools, addresses and sensitive information. You can skip the draft and personalise after payment.</p><button type="button" class="btn btn-red sd-make">Write my free script</button></div><p class="sd-status" role="status"></p><div class="sd-result" hidden><label>Your draft · edit any words below<textarea rows="10" maxlength="2400" autocomplete="off"></textarea></label><p class="sd-count"></p><div class="sd-actions"><button type="button">Copy script</button><button type="button">Change details</button></div><p class="sd-handoff"></p><button type="button" class="sd-next btn btn-red">Continue to video checkout</button><p class="sd-feedback" role="status"></p></div>';
  input.after(pane);
  const find=s=>pane.querySelector(s),[proud,love]=pane.querySelectorAll('input'),speaker=find('select'),field=find('textarea'),info=find('.sd-status'),result=find('.sd-result'),fields=find('.sd-fields'),make=find('.sd-make'),[copy,change]=pane.querySelectorAll('.sd-actions button');
  const show=on=>{fields.hidden=on;result.hidden=!on};
@@ -1194,26 +1247,71 @@ async function copyDraft(field,status){
  checkName();
  }
  fields.addEventListener('input',details);speaker.addEventListener('change',details);
- undo.onclick=()=>{input.value=row.name;input.setAttribute('data-hero','0');row.dirty=false;applyHints(row.base);row.hints=readHints();checkName()};
- discard.onclick=()=>{row.text='';row.dirty=false;field.value='';info.textContent='You can personalise after payment.';options.hidden=true;show(false);persist();make.textContent='Write my free script';byId('sdSkip').click()};
+ undo.onclick=()=>{input.value=row.name;input.setAttribute('data-hero','0');row.dirty=false;applyHints(row.base);row.hints=readHints();checkName();tally();title()};
+ discard.onclick=()=>{row.text='';row.dirty=false;field.value='';info.textContent='You can personalise after payment.';options.hidden=true;show(false);persist();title();make.textContent='Write my free script';byId('sdSkip').click()};
  pane.checkDraft=()=>{
- if(!row.text||active()&&!row.dirty)return true;
+ if(writing){info.textContent='Please wait for the new draft before payment.';info.scrollIntoView({block:'center'});return false} if(!row.text||active()&&!row.dirty)return true;metric('sm_draft_mismatch');
  checkName();info.tabIndex=-1;info.focus({preventScroll:true});info.scrollIntoView({block:'center'});return false
  };
  function update(){
  row.name=name();row.entered=input.value;row.text=field.value;count();persist();
- find('.sd-feedback').textContent=field.value.trim()?'':'Empty draft. Add words or choose Change details.';
+ find('.sd-feedback').textContent=!field.value.trim()?'Empty draft. Add words or choose Change details.':/[{}<>@\x60]|https?:|www\.|\d{5}/i.test(field.value)?'This edit needs manual copying. Remove links, contact details and special markup to use automatic transfer.':'';
  }
  field.addEventListener('input',update);
- find('.sd-next').onclick=()=>{const next=byId('vn'+(i+1));if(next){next.scrollIntoView({block:'center'});next.focus({preventScroll:true})}else byId('sdSkip').click()};if(i+1<inputs.length)find('.sd-next').textContent='Next recipient';copy.onclick=()=>copyDraft(field,find('.sd-feedback'));
+ find('.sd-next').onclick=()=>{metric('sm_draft_continue');const next=byId('vn'+(i+1));if(next){next.scrollIntoView({block:'center'});next.focus({preventScroll:true})}else byId('sdSkip').click()};if(i+1<inputs.length)find('.sd-next').textContent='Next recipient';copy.onclick=()=>copyDraft(field,find('.sd-feedback'));
  change.onclick=()=>{row.base=row.base||readHints();show(false);options.hidden=false;make.textContent='Replace draft with new script';info.textContent='Writing again replaces the current draft.';proud.focus()};
- make.onclick=()=>{
+
+const meter=document.createElement('p'),shorten=document.createElement('button');
+meter.className='sd-note';meter.id='sm-meter-'+i;
+shorten.type='button';shorten.textContent='Suggest a shorter version';shorten.className='sd-skip';shorten.hidden=true;
+proud.setAttribute('aria-describedby',meter.id);love.setAttribute('aria-describedby',meter.id);
+make.before(meter,shorten);
+let saved=null,writing=false;
+function tally(){
+ const used=wordCount(proud.value+' '+love.value);
+ meter.textContent=used+' of 20 words across both optional details'+(used>20?' · Remove '+(used-20)+' or try a shorter version.':'');
+ shorten.hidden=!saved&&used<=20;
+ shorten.textContent=saved?'Restore original details':'Suggest a shorter version';
+}
+shorten.onclick=()=>{
+ if(saved){[proud.value,love.value]=saved;saved=null}
+ else{
+ saved=[proud.value,love.value];
+ const [aa,bb]=saved.map(v=>v.replace(/\b(?:really|very|absolutely|just|so much|this year|recently|always|currently)\b/gi,' ').trim().split(/\s+/).filter(Boolean));
+ const k=Math.max(Math.min(10,aa.length),20-bb.length);
+ function brief(words,limit){return words.slice(0,limit).join(' ').replace(/[,;. ]+$/,'').replace(/\s+(and|a|an|the|with|of|at|to|on|for|in|his|her|their|from|by)$/i,'')}
+ proud.value=brief(aa,k);love.value=brief(bb,20-Math.min(aa.length,k));metric('sm_details_shortened');
+ }
+ details();tally();info.textContent=saved?'Check both details before writing your script.':'Original details restored.';
+};
+fields.addEventListener('input',()=>{saved=null;tally()});tally();
+const nextBtn=find('.sd-next');
+function title(){
+ nextBtn.textContent=i+1<inputs.length?'Next recipient':inputs.length===1&&active()?'Bring '+name()+'’s message to life · A$14.95':'Continue to video checkout · A$'+(inputs.length*14.95).toFixed(2);
+ refreshTitle();
+}
+title();
+field.addEventListener('input',title);
+
+ make.onclick=async()=>{if(writing)return;
  const n=name(),clean=v=>v.trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');
  let a=clean(proud.value).replace(/^(?:i.m proud of you for |you are |you.re )/i,''),b=clean(love.value).replace(/^(?:you love |loves? )/i,'');
- if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,19}$/.test(n)||n.split(' ').length>2){info.textContent='Use a first name or nickname of up to 20 characters, with at most two words.';input.focus();return}
- if(/https?:|www\.|@|[<>]|\d{3}/i.test(a+' '+b)||wordCount(a+' '+b)>20){info.textContent='Use up to 20 words in total, without contact details or links.';return}
+ if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,19}$/.test(n)||n.split(' ').length>2){metric('sm_name_error');info.textContent='Use a first name or nickname of up to 20 characters, with at most two words.';input.focus();return}
+ if(/https?:|www\.|@|[<>]|\d{3}/i.test(a+' '+b)||wordCount(a+' '+b)>20){metric('sm_detail_error');info.textContent='Use up to 20 words in total, without contact details or links.';return}
  if(a&&/^[A-Z][a-z]+ing\b/.test(a))a=a.charAt(0).toLowerCase()+a.slice(1);
- row.hints=readHints();row.base=row.hints.slice();row.dirty=false;options.hidden=true;field.value=compose(n,a,b,speaker.value,i);show(true);info.textContent='';update();track('sm_draft_created');
+
+ const original=JSON.stringify(readHints()),speakerNow=speaker.value;
+ writing=true;make.disabled=true;make.textContent='Writing your message…';info.textContent='Santa is working on your story. This can take a few seconds.';
+ metric('sm_draft_requested');
+ let story='',fallback=false;
+ try{story=await writeStory(n,a,b,speakerNow)}
+ catch(e){fallback=true;story=compose(n,a,b,speakerNow,i)}
+ finally{writing=false;make.disabled=false;make.textContent=row.text?'Update my draft':'Write my free script'}
+ if(!pane.isConnected||n!==name()||JSON.stringify(readHints())!==original){info.textContent='Your details changed. Tap again to use the latest version.';return}
+ row.hints=readHints();row.base=row.hints.slice();row.dirty=false;options.hidden=true;field.value=story;show(true);info.textContent='';update();title();
+ if(fallback){find('.sd-feedback').textContent='The AI writer was unavailable. Here’s an editable starter script. You can personalise it further in Studio.';metric('sm_draft_fallback')}
+ else metric('sm_draft_ai');
+ track('sm_draft_created');metric('sm_draft_created');
  result.scrollIntoView({block:'start',behavior:'instant'})
  };
  pane.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();make.click()}});
@@ -1237,9 +1335,9 @@ async function copyDraft(field,status){
  const current=Array.from(box.querySelectorAll('input[id^=vn]'),(input,i)=>{
  const r=rows[i];return r&&r.text&&!r.dirty&&r.name===input.value.trim().replace(/\s+/g,' ')?r:{name:input.value.trim(),text:''}
  });
- keepDrafts(current);if(current.some(r=>r.text.trim()))track('sm_draft_checkout')
+ keepDrafts(current);if(current.some(r=>r.text.trim())){track('sm_draft_checkout');metric('sm_draft_checkout')}else metric('sm_without_draft')
  });
- byId('sdSkip').onclick=()=>{byId('sd-pay').scrollIntoView({block:'start'});byId('name').focus({preventScroll:true})};document.documentElement.classList.add('sd-ready');
+ byId('sdSkip').onclick=()=>{refreshTitle();byId('sd-pay').scrollIntoView({block:'start'})};document.documentElement.classList.add('sd-ready');
 })();
 </script>
 <script src="https://paymegpt.com/widget.js" data-widget="2686379" async></script>
