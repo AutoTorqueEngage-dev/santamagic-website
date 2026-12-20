@@ -112,6 +112,15 @@ window.smOrderGuard={eligibleQty:eligibleQty,match:match,remember:remember,paid:
       try{localStorage.setItem(key,String(Date.now()+7*86400000));}catch(e){}
       window.dataLayer=window.dataLayer||[];
       window.dataLayer.push({event:'purchase',ecommerce:{transaction_id:sid,currency:'AUD',value:cents/100,items:[{item_name:'Santa Magic personalised video',price:14.95,quantity:qty}]}});
+      // Browser fallback for the existing server-side Purchase. The server uses
+      // the full Stripe Checkout session ID; use the same eventID for deduplication.
+      try{
+        if(typeof window.fbq==='function'&&window.smMetaEligible(em)){
+          window.fbq('trackSingle','1744420550588132','Purchase',
+            {value:cents/100,currency:'AUD',num_items:qty,content_name:'Santa Magic personalised video'},
+            {eventID:sid});
+        }
+      }catch(e){}
       if(window.smSaleTag)await window.smSaleTag(id,cents/100);
     }catch(e){}finally{finishMeasurement();}
   },{once:true});
