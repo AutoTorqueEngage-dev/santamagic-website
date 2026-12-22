@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin">
+<script id="sm-chat-start">(function(){
+ /* A chat link carries a first name and a happy moment after the #, which is never sent to a server. Clear it before anything else loads. */
+ var m=location.hash;if(m.indexOf('#for=')!==0)return;
+ var o={};m.slice(1).split('&').slice(0,6).forEach(function(p){var i=p.indexOf('='),k=p.slice(0,i),v=p.slice(i+1).replace(/\+/g,' ');if(!/^(for|proud|love|idea)$/.test(k))return;try{v=decodeURIComponent(v);}catch(e){}
+  o[k]=v.replace(k==='for'?/[^A-Za-z\u00C0-\u024F'\u2019 -]/g:/[^A-Za-z\u00C0-\u024F0-9'\u2019 -]/g,' ').replace(/\d{4,}/g,' ').replace(/\s+/g,' ').trim().slice(0,k==='for'?30:130);});
+ history.replaceState(null,'',location.pathname+location.search+'#order');
+ if(o['for'])window.smStart=o;
+})();</script>
 <script id="sm-guard-v2">(function(){
 'use strict';
 var key='smCheckoutGuard2026v2',day=86400000,now=Date.now;
@@ -1258,6 +1266,7 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
     bubble.addEventListener('keydown',function(e){
       if(e.target===bubble&&(e.key==='Enter'||e.key===' ')){e.preventDefault();bubble.click();}
     });
+    var tease=function(){var p=document.querySelector('#ultra-fast-widget-popup-'+id+' p');if(p)p.textContent='Want to see what Santa could say? Tell me about them!';};tease();setTimeout(tease,1500);
     var chat=document.getElementById('smAsk');
     if(chat){
       chat.parentElement.hidden=false;
@@ -1278,9 +1287,9 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
  var ID='2686379',KEY='smProV1',mem=null,shown=false,el=null,t0=Date.now(),played=false,orderOn=false,orderTimer=null;
  var MSG={
   cancel:{t:"Checkout didn't go through? I can help with payment options or any questions before you try again.",b:'Get help'},
-  sample:{t:"That's Ollie's video. Yours is written around their name and the little moments from their year. Any questions before you start?",b:'Ask a question'},
-  order:{t:"Questions before you order? Ask me about payment, delivery or doing one for each child.",b:'Ask a question'},
-  browse:{t:"Wondering how it works? I can answer anything about price, timing or ordering for a few kids.",b:'Ask a question'}
+  sample:{t:"That's Ollie's video. What would Santa mention in yours? Tell me one happy moment and I'll show you an idea.",b:'Show me an idea'},
+  order:{t:"Not sure what Santa should say? Tell me one thing that made you smile this year and I'll help you start.",b:'Help me start'},
+  browse:{t:"Who would you love Santa to surprise? Tell me one thing about them and I'll show you what he could say.",b:'Show me an idea'}
  };
  function seen(){if(mem)return mem;try{return sessionStorage.getItem(KEY);}catch(e){return null;}}
  function mark(v){mem=v;try{sessionStorage.setItem(KEY,v);}catch(e){}}
@@ -1614,6 +1623,25 @@ field.addEventListener('input',title);
  keepDrafts(current);if(current.some(r=>r.text.trim())){track('sm_draft_checkout');metric('sm_draft_checkout')}else metric('sm_without_draft')
  });
  byId('sdSkip').onclick=()=>{refreshTitle();byId('sd-pay').scrollIntoView({block:'start'});byId('email').focus({preventScroll:true})};document.documentElement.classList.add('sd-ready');
+ // Someone who told the Concierge about their child arrives with that message already being written.
+ const begun=window.smStart;
+ if(begun)setTimeout(()=>{try{
+ const cap=s=>s===s.toLowerCase()?s.replace(/(^|[\s'’-])([a-zà-ɏ])/g,(m,x,y)=>x+y.toUpperCase()):s,who=cap(begun.for);
+ let at=rows.findIndex(r=>r&&r.text&&r.name===who);
+ if(at>=0){
+ // They already have a message for this child: keep it, and offer the new detail as an update.
+ const pane=byId('sd'+at),boxes=pane.querySelectorAll('.sd-fields input'),fresh=[begun.proud,begun.love].some((v,k)=>v&&!boxes[k].value.toLowerCase().includes(v.toLowerCase()));
+ if(fresh){if(begun.proud)boxes[0].value=begun.proud;if(begun.love)boxes[1].value=begun.love;if(begun.idea)boxes[2].value='A funny North Pole moment we like: '+begun.idea;boxes[0].dispatchEvent(new Event('input',{bubbles:true}))}
+ pane.scrollIntoView();return}
+ at=0;while(rows[at]&&rows[at].text)at++;if(at>5)return;
+ if(at+1>+qty.value){qty.value=String(at+1);qty.dispatchEvent(new Event('change'));paint()}
+ const input=byId('vn'+at),pane=byId('sd'+at);if(!input||!pane)return;
+ input.value=who;input.setAttribute('data-hero','0');input.dispatchEvent(new Event('input',{bubbles:true}));
+ const boxes=pane.querySelectorAll('.sd-fields input');
+ boxes[0].value=begun.proud||'';boxes[1].value=begun.love||'';boxes[2].value=begun.idea?'A funny North Pole moment we like: '+begun.idea:'';
+ boxes[0].dispatchEvent(new Event('input',{bubbles:true}));metric('sm_chat_start');input.scrollIntoView();
+ if(begun.proud||begun.love||begun.idea)pane.querySelector('.sd-make').click();else boxes[0].focus({preventScroll:true})
+ }catch(e){}},250);
 })();
 </script>
 <script src="https://paymegpt.com/widget.js" data-widget="2686379" async></script>
