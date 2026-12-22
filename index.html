@@ -6,7 +6,7 @@
 <script id="sm-chat-start">(function(){
  /* A chat link carries a first name and a happy moment after the #, which is never sent to a server. Clear it before anything else loads. */
  var m=location.hash;if(m.indexOf('#for=')!==0)return;
- var o={};m.slice(1).split('&').slice(0,6).forEach(function(p){var i=p.indexOf('='),k=p.slice(0,i),v=p.slice(i+1).replace(/\+/g,' ');if(!/^(for|proud|love|idea)$/.test(k))return;try{v=decodeURIComponent(v);}catch(e){}
+ var o={};m.slice(1).split('&').slice(0,8).forEach(function(p){var i=p.indexOf('='),k=p.slice(0,i),v=p.slice(i+1).replace(/\+/g,' ');if(!/^(for|proud|love|also|idea|ex)$/.test(k))return;try{v=decodeURIComponent(v);}catch(e){}
   o[k]=v.replace(k==='for'?/[^A-Za-z\u00C0-\u024F'\u2019 -]/g:/[^A-Za-z\u00C0-\u024F0-9'\u2019 -]/g,' ').replace(/\d{4,}/g,' ').replace(/\s+/g,' ').trim().slice(0,k==='for'?30:130);});
  history.replaceState(null,'',location.pathname+location.search+'#order');
  if(o['for'])window.smStart=o;
@@ -383,6 +383,12 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
 #buyForm .sd-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
 #buyForm .sd .sd-result{scroll-margin-top:96px}
 #buyForm .sd-for{font:600 clamp(22px,5.6vw,27px)/1.2 var(--display,Georgia);color:#a61326;margin:4px 0 12px;outline:none;overflow-wrap:anywhere}
+#buyForm .sd-demo{background:#fff3d1;border-radius:10px;padding:9px 13px;margin:0 0 12px}
+#buyForm .sd-demo p{font-size:14px;line-height:1.4;color:#4a3c14;margin:0}
+#buyForm .sd-demo .sd-demo-ask p{color:#92251e;font-weight:600;font-size:15px;margin:10px 0 8px}
+#buyForm .sd-demo button{min-height:44px;font:600 15px/1.25 var(--body,sans-serif);cursor:pointer;border-radius:22px;padding:10px 16px;margin:0 12px 0 0;border:1px solid #164739;background:#164739;color:#fff}
+#buyForm .sd-demo button+button{background:none;border:0;color:#17402f;text-decoration:underline;text-underline-offset:3px;padding:10px 0;margin:0}
+#buyForm .sd-demo[hidden],#buyForm .sd-demo-ask[hidden]{display:none}
 #buyForm .sd-letter{background:#fffaf0;border:1px solid #e2cfa6;border-radius:14px;padding:20px 20px 8px;box-shadow:0 10px 26px rgba(70,40,10,.09)}
 #buyForm .sd-letter p{font:400 17px/1.6 Georgia,serif;color:#22352d;margin:0 0 14px}
 #buyForm .sd .sd-editbox textarea{max-height:none;min-height:260px}
@@ -1341,12 +1347,12 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
 const draftKey='smDraftDec26v1';
 function readDrafts(){
  try{const x=JSON.parse(sessionStorage.getItem(draftKey)||localStorage.getItem(draftKey));
- if(x && x.until>Date.now() && Array.isArray(x.rows)&&x.rows.length<=6&&x.rows.every(r=>r&&typeof r.name==='string'&&r.name.length<=30&&typeof r.text==='string'&&r.text.length<=2400&&[r.hints,r.base].every(h=>!h||(Array.isArray(h)&&(h.length===3||h.length===5)&&h.every(v=>typeof v==='string'&&v.length<=170)))))return x.rows;
+ if(x && x.until>Date.now() && Array.isArray(x.rows)&&x.rows.length<=6&&x.rows.every(r=>r&&typeof r.name==='string'&&r.name.length<=30&&typeof r.text==='string'&&r.text.length<=2400&&[r.hints,r.base].every(h=>!h||(Array.isArray(h)&&(h.length===3||h.length===5)&&h.every(v=>typeof v==='string'&&v.length<=340)))))return x.rows;
  localStorage.removeItem(draftKey);sessionStorage.removeItem(draftKey)}catch(e){}return []
 }
 function keepDrafts(rows){
  const gone=()=>{try{localStorage.removeItem(draftKey)}catch(e){}};
- try{if(rows.some(r=>r.text.trim())){const kept=JSON.stringify({until:Date.now()+86400000*3,rows:rows.map(r=>({name:r.name,text:r.text,hints:r.hints,base:r.base,dirty:r.dirty,entered:r.entered}))});sessionStorage.setItem(draftKey,kept);try{localStorage.setItem(draftKey,kept)}catch(e){}}else{sessionStorage.removeItem(draftKey);gone()}return true}catch(e){return false}
+ try{if(rows.some(r=>r.text.trim())){const kept=JSON.stringify({until:Date.now()+86400000*3,rows:rows.map(r=>({name:r.name,text:r.text,hints:r.hints,base:r.base,dirty:r.dirty,entered:r.entered,ex:r.ex,exOk:r.exOk}))});sessionStorage.setItem(draftKey,kept);try{localStorage.setItem(draftKey,kept)}catch(e){}}else{sessionStorage.removeItem(draftKey);gone()}return true}catch(e){return false}
 }
  // An emailed message opens again from the part of the link after #, which never reaches a server.
 async function openLink(){
@@ -1401,7 +1407,7 @@ async  function writeStory(n,a,b,speaker,more){
   if(++attempts>16)throw Error();
   const story={speaker,recipient:'RECIPIENT',style:more.style,age:more.age,proud:a,loves:b,extra:more.extra};for(const k of ['proud','loves','extra'])story[k]=String(story[k]||'').replace(new RegExp('(^|[^A-Za-zÀ-ɏ])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-zÀ-ɏ])','g'),'$1RECIPIENT');
   const key=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(36)).join('');
-  const r=await fetch('https://paymegpt.com/api/responses/v3',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({widgetId:92561530,trackingId:'vis_'+Date.now()+'_'+key,currentUrl:'https://santamagic.com.au/',stream:false,messages:[{role:'user',content:JSON.stringify(story)}]})});
+  const r=await fetch('https://paymegpt.com/api/responses/v3',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({widgetId:33609754,trackingId:'vis_'+Date.now()+'_'+key,currentUrl:'https://santamagic.com.au/',stream:false,messages:[{role:'user',content:JSON.stringify(story)}]})});
   if(!r.ok)throw Error();
   const d=await r.json(),t=String(d.text||'').trim();
   if(!d.success||!/^Hello, RECIPIENT[!,\.]/i.test(t)||!t.slice(0,145).includes(speaker)||!(/Merry Christmas/i.test(t.slice(-175)))||wordCount(t)<150||wordCount(t)>195||t.length>1900||/[<>@{}\[\]*]|https?:|www\.|\d{3}|I promise|I.ll bring you|under your tree|your address/i.test(t))throw Error();
@@ -1450,8 +1456,8 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  ['a curious visitor','a little robin tapping on the frosty workshop window. It tilted its head and looked straight at me','I tapped back twice, and do you know what it did? It sang a little tune. Before long the whole workshop was humming along with us'],
  ['a cheeky reindeer','my warm red scarf hanging from a pair of antlers. I’d been looking for that scarf all morning','The reindeer looked so pleased that I let it wear the scarf for a little longer. I think it was hoping for matching mittens too']];
  const a=scenes[(+qty.value>1?i:Array.from(name+love+proud).reduce((n,c)=>n+c.charCodeAt(0),0))%scenes.length];
- const detail=proud?'I’m so proud of you for '+proud+'. I hope you take a moment to feel proud of yourself too.':'There’s a moment I’d love you to think of. Can you remember something you tried this year that felt a little bit tricky at first?';
- const interest=love?'I hear you love '+love+'. If you could teach me just one thing about it, what would you show me first?':'If you could spend a morning here with me, would you visit the reindeer or come and meet the elves first?';
+ const detail=proud?'I’ve been told some wonderful news about you. '+proud.charAt(0).toUpperCase()+proud.slice(1)+'! I’m so proud of you, and I hope you’re proud of yourself too.':love?'The elves have been chattering about you all morning, because someone told them how much you love '+love+'. Now every single one of them wants to have a go.':'I’ve been saying your name to all the reindeer this morning, so they know exactly who I’m talking to.';
+ const interest=love?(proud?'I hear you love '+love+'. ':'')+'If you could teach me just one thing about it, what would you show me first?':'One of the elves tried to do the very same thing, and landed bottom first in a pile of wrapping paper. Can you imagine the giggles?';
  let parts=['Hello, '+name+'! It’s '+character+' here at the North Pole. I’ve been looking forward to our little chat. Come a bit closer. Can you hear me?',detail,interest,'This morning I spotted '+a[1]+'. '+a[2]+'.','Now, '+name+', here’s a little Christmas secret. Sometimes the best bit of Christmas is making somebody else smile. You could give someone a big wave, tell them a funny story or just sit beside them for a while.','I’ll be thinking of you all the way from the North Pole. Have a very merry Christmas, '+name+'!'];
  if(wordCount(parts.join(' '))>180)parts[4]='Now, '+name+', here’s my little Christmas secret. Sometimes the best bit of Christmas is making somebody else smile.';if(wordCount(parts.join(' '))<160)parts.splice(-1,0,'I hope there’s plenty of time for laughter and a lovely big cuddle with someone special.');if(wordCount(parts.join(' '))<160)parts.splice(-1,0,'And when you see the Christmas lights tonight, imagine me waving back at you.');
  return parts.join('\n\n')
@@ -1484,6 +1490,27 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  options.innerHTML='<button type="button">Keep the message I had</button><button type="button">Continue without a message</button>';
  info.after(options);
  const [undo,discard]=options.querySelectorAll('button');
+ // Made-up details only show how a message sounds. They are always labelled, and the parent swaps them or chooses to keep them before paying.
+ const demo=document.createElement('div');demo.className='sd-demo';demo.hidden=true;demo.innerHTML='<p></p><div class="sd-demo-ask" hidden><p></p><button type="button"></button><button type="button">Keep these details</button></div>';find('.sd-for').after(demo);
+ const offer=document.createElement('div');offer.className='sd-actions sd-offer';offer.hidden=true;offer.innerHTML='<button type="button"></button>';info.after(offer);
+ const trio=()=>JSON.stringify([proud.value,love.value,extra.value]),sample=()=>!!(row.text&&row.ex&&row.base&&row.ex===JSON.stringify([row.base[0],row.base[1],row.base[3]]));
+ const [swap,keep]=demo.querySelectorAll('button'),demoAsk=find('.sd-demo-ask');
+ function showDemo(){
+ const on=sample()&&!row.exOk;demo.hidden=!on;change.textContent=on?'Keep these details':'Change my details';if(!on){demoAsk.hidden=true;return}
+ const bits=JSON.parse(row.ex).map(v=>v.split('A funny North Pole moment')[0].replace(/[.\s]+$/,'')).filter(Boolean);
+ demo.firstChild.textContent='An example with made-up details: '+bits.join(', ').replace(/, ([^,]*)$/,' and $1')+'. Swap in a few real ones and it’s all about '+row.name+'.';
+ swap.textContent='Make it about the real '+row.name
+ }
+ function useReal(){metric('sm_example_swap');[proud,love,extra].forEach(x=>x.value='');row.hints=readHints();row.dirty=true;checkName();make.textContent='Write it about the real '+row.name;info.textContent='A few words for each is plenty. Two or three details make the best messages.';input.scrollIntoView({block:'start'});proud.focus({preventScroll:true})}
+ function keepDemo(){metric('sm_example_kept');row.exOk=true;persist();title()}
+ swap.onclick=useReal;keep.onclick=keepDemo;
+ function makeUp(){
+ const kids=[['swimming all the way across the pool without stopping','long trains with lots of carriages','making up songs in the bath'],['scoring a first goal after weeks of practice in the backyard','planets, especially Saturn and its rings','laughing before the end of every joke'],['riding a bike without training wheels all the way to the corner','dinosaurs with long necks','asking why about absolutely everything'],['reading a whole book aloud from start to finish','diggers with giant buckets','making sure everyone gets a turn'],['doing a first cartwheel without any help','finding crabs and shells at the beach','dancing whenever a good song comes on'],['growing a tomato from a tiny seed','puppies, the fluffier the better','doing all the funny voices at story time'],['singing a whole song in front of everyone','building towers taller than the couch','being first to help when someone drops something'],['climbing right to the top of the climbing frame','painting big bright rainbows','giving enormous hugs'],['flipping a pancake and catching it in the pan','bugs, especially ladybirds','telling the same knock knock joke at every dinner'],['learning a whole dance off by heart','horses','leaving little drawings for people to find'],['skipping ten times in a row','fire engines','waving to every dog on the street'],['learning a magic trick that really works','space rockets','cheering for everybody else']],grown=[['finishing a first fun run','a good cup of tea and a crossword','humming while cooking'],['building a bookshelf that stands up straight','the garden, especially the roses','telling the same joke at every family lunch']];
+ const set=+age.value>15?grown:kids,pick=set[(Array.from(name()).reduce((x,ch)=>x+ch.charCodeAt(0),0)+i*5)%set.length];
+ [proud.value,love.value]=pick;extra.value=pick[2]+(/^A funny North Pole moment/.test(extra.value)?'. '+extra.value:'');row.ex=trio();row.exOk=false;offer.hidden=true;info.textContent='';make.click()
+ }
+ offer.firstChild.onclick=()=>{metric('sm_example_made');makeUp()};
+ fields.addEventListener('input',()=>{offer.hidden=true});
  function checkName(){
  row.entered=input.value;
  const changed=!!row.text&&(!active()||row.dirty);
@@ -1507,7 +1534,7 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  undo.onclick=()=>{input.value=row.name;input.setAttribute('data-hero','0');row.dirty=false;applyHints(row.base);row.hints=readHints();checkName();tally();title()};
  discard.onclick=()=>{row.text='';row.dirty=false;field.value='';info.textContent='You can personalise after payment.';options.hidden=true;show(false);persist();title();make.textContent='Write my free script';byId('sdSkip').click()};
  pane.checkDraft=()=>{
- if(writing){info.textContent='Your new message is nearly ready. Please wait a moment before paying.';info.scrollIntoView({block:'center'});return false} if(!row.text||active()&&!row.dirty)return true;metric('sm_draft_mismatch');
+ if(writing){info.textContent='Your new message is nearly ready. Please wait a moment before paying.';info.scrollIntoView({block:'center'});return false} if(sample()&&!row.exOk&&!row.dirty&&active()){demoAsk.firstChild.textContent='Before you pay: this message still has made-up details. Swap in the real ones, or choose Keep these details.';demoAsk.hidden=false;demo.scrollIntoView({block:'center'});return false}if(!row.text||active()&&!row.dirty)return true;metric('sm_draft_mismatch');
  checkName();info.tabIndex=-1;info.focus({preventScroll:true});info.scrollIntoView({block:'center'});return false
  };
  function update(){
@@ -1515,7 +1542,7 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  find('.sd-feedback').textContent=!field.value.trim()?'The message is empty. Add some words or write it another way.':/[{}<>@\x60]|https?:|www\.|\d{5}/i.test(field.value)?'Please remove links, contact details and symbols so we can save this message with your order.':'';
  }
  field.addEventListener('input',update);
- find('.sd-next').onclick=()=>{metric('sm_draft_continue');const next=byId('vn'+(i+1));if(next){next.scrollIntoView({block:'center'});next.focus({preventScroll:true})}else byId('sdSkip').click()};if(i+1<inputs.length)find('.sd-next').textContent='Next: the message for number '+(i+2);
+ find('.sd-next').onclick=()=>{if(sample()&&!row.exOk){useReal();return}metric('sm_draft_continue');const next=byId('vn'+(i+1));if(next){next.scrollIntoView({block:'center'});next.focus({preventScroll:true})}else byId('sdSkip').click()};if(i+1<inputs.length)find('.sd-next').textContent='Next: the message for number '+(i+2);
  let tape=null;
  words.onclick=()=>{const on=editbox.hidden;editing(on);if(on){field.style.height='auto';field.style.height=Math.max(260,field.scrollHeight+4)+'px';field.focus({preventScroll:true})}};
  again.onclick=()=>{metric('sm_draft_another');make.click()};
@@ -1548,7 +1575,7 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  }catch(e){mailed--;mailnote.textContent='That didn’t send. Please try again in a moment.'}
  finally{send.disabled=false;send.textContent='Email it to me'}
  }}
- change.onclick=()=>{row.base=row.base||readHints();show(false);options.hidden=false;make.textContent='Update the message';info.textContent='';proud.focus()};
+ change.onclick=()=>{if(sample()){row.exOk?useReal():keepDemo();return}row.base=row.base||readHints();show(false);options.hidden=false;make.textContent='Update the message';info.textContent='';proud.focus()};
 
 const meter=document.createElement('p');
 meter.className='sd-note';meter.id='sm-meter-'+i;
@@ -1563,6 +1590,7 @@ fields.addEventListener('input',tally);tally();ask();
 const nextBtn=find('.sd-next');
 function title(){
  nextBtn.textContent=i+1<inputs.length?'Next: the message for number '+(i+2):inputs.length===1&&active()?'Bring '+name()+'’s message to life · A$14.95':'Continue to checkout · A$'+(inputs.length*14.95).toFixed(2);
+ showDemo();if(!demo.hidden)nextBtn.textContent='Make it about the real '+row.name;
  refreshTitle();
 }
 title();
@@ -1578,6 +1606,8 @@ field.addEventListener('input',title);
  if(years&&!/^\d{1,2}$/.test(years)){info.textContent='Add the age as a number, or leave it blank.';age.focus();return}
  if(a&&/^[A-Z][a-z]+ing\b/.test(a))a=a.charAt(0).toLowerCase()+a.slice(1);
 
+ if(!a&&!b&&!c){metric('sm_example_offer');info.textContent='Tell '+speaker.value+' two or three things about '+n+' and the whole message will be about them. A few words is plenty. Or we can make some up, so you can see how it works.';offer.firstChild.textContent='Make some up for '+n;offer.hidden=false;info.scrollIntoView({block:'center'});return}
+ offer.hidden=true;
  const original=JSON.stringify(readHints()),speakerNow=speaker.value;
  writing=true;make.disabled=true;again.disabled=true;make.textContent='Writing '+n+'’s message…';if(!result.hidden)again.textContent='Writing…';
  const who=speakerNow==='Mrs Claus'?'Mrs Claus':'Santa',steps=[who+' is finding '+(who==='Santa'?'his':'her')+' reading glasses…','Thinking about what makes '+n+' special…','Adding a little North Pole mischief…','Reading it aloud to check every word…'];let at=0;
@@ -1628,19 +1658,21 @@ field.addEventListener('input',title);
  if(begun)setTimeout(()=>{try{
  const cap=s=>s===s.toLowerCase()?s.replace(/(^|[\s'’-])([a-zà-ɏ])/g,(m,x,y)=>x+y.toUpperCase()):s,who=cap(begun.for);
  let at=rows.findIndex(r=>r&&r.text&&r.name===who);
+ const moment=begun.idea?'A funny North Pole moment we like: '+begun.idea:'',more=[begun.also,moment].filter(Boolean).join('. '),real=begun.proud||begun.love||begun.also;
+ const fill=(pane,r)=>{const f=pane.querySelectorAll('.sd-fields input');f[0].value=begun.proud||'';f[1].value=begun.love||'';f[2].value=more;if(begun.ex&&real){r.ex=JSON.stringify([f[0].value,f[1].value,f[2].value]);r.exOk=false}f[0].dispatchEvent(new Event('input',{bubbles:true}))};
  if(at>=0){
- // They already have a message for this child: keep it, and offer the new detail as an update.
- const pane=byId('sd'+at),boxes=pane.querySelectorAll('.sd-fields input'),fresh=[begun.proud,begun.love].some((v,k)=>v&&!boxes[k].value.toLowerCase().includes(v.toLowerCase()));
- if(fresh){if(begun.proud)boxes[0].value=begun.proud;if(begun.love)boxes[1].value=begun.love;if(begun.idea)boxes[2].value='A funny North Pole moment we like: '+begun.idea;boxes[0].dispatchEvent(new Event('input',{bubbles:true}))}
+ // They already have a message for this child: a made-up one is replaced, a real one is kept with the new detail offered as an update.
+ const r=rows[at],pane=byId('sd'+at),boxes=pane.querySelectorAll('.sd-fields input'),made=r.ex&&r.base&&!r.dirty&&r.ex===JSON.stringify([r.base[0],r.base[1],r.base[3]]),same=boxes[0].value===(begun.proud||'')&&boxes[1].value===(begun.love||'');
+ if(made&&real&&!same){fill(pane,r);metric('sm_chat_start');pane.scrollIntoView();pane.querySelector('.sd-make').click();return}
+ const fresh=!begun.ex&&[begun.proud,begun.love,begun.also].some((v,k)=>v&&!boxes[k].value.toLowerCase().includes(v.toLowerCase()));
+ if(fresh){if(begun.proud)boxes[0].value=begun.proud;if(begun.love)boxes[1].value=begun.love;if(more)boxes[2].value=more;boxes[0].dispatchEvent(new Event('input',{bubbles:true}))}
  pane.scrollIntoView();return}
  at=0;while(rows[at]&&rows[at].text)at++;if(at>5)return;
  if(at+1>+qty.value){qty.value=String(at+1);qty.dispatchEvent(new Event('change'));paint()}
  const input=byId('vn'+at),pane=byId('sd'+at);if(!input||!pane)return;
  input.value=who;input.setAttribute('data-hero','0');input.dispatchEvent(new Event('input',{bubbles:true}));
- const boxes=pane.querySelectorAll('.sd-fields input');
- boxes[0].value=begun.proud||'';boxes[1].value=begun.love||'';boxes[2].value=begun.idea?'A funny North Pole moment we like: '+begun.idea:'';
- boxes[0].dispatchEvent(new Event('input',{bubbles:true}));metric('sm_chat_start');input.scrollIntoView();
- if(begun.proud||begun.love||begun.idea)pane.querySelector('.sd-make').click();else boxes[0].focus({preventScroll:true})
+ fill(pane,rows[at]);metric('sm_chat_start');input.scrollIntoView();
+ if(real)pane.querySelector('.sd-make').click();else if(moment)pane.querySelector('.sd-offer button').click();else pane.querySelector('.sd-fields input').focus({preventScroll:true})
  }catch(e){}},250);
 })();
 </script>
