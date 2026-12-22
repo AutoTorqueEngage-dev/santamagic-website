@@ -332,6 +332,18 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
 #buyForm .sd-next,#buyForm #buyBtn{padding:12px 8px;font-size:16px}
 #buyForm .sd-result{scroll-margin-top:74px}#buyForm #addMore{margin:6px 0}}
 </style>
+<style id="sm-dec22">
+.screen-frame video.sm-peek{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+.screen-frame.peeking video.sm-peek{opacity:1}
+.screen-frame.peeking .play{flex-direction:row;align-items:center;justify-content:flex-start;padding:0 18px 16px;top:auto;height:50%;align-items:flex-end;gap:12px;text-align:left;background:linear-gradient(180deg,transparent,rgba(6,14,11,.82))}
+.screen-frame.peeking .play-btn,.screen-frame.peeking .play:hover .play-btn{position:static;transform:none;flex:none;width:50px;height:50px;box-shadow:0 0 0 5px rgba(255,248,236,.18)}
+.screen-frame.peeking .play-btn svg{width:18px;height:18px;margin-left:3px}
+#emailErr{margin:8px 0 0}
+#email[aria-invalid="true"]{border-color:var(--red)}
+#order #sdSkip{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin:12px 0 10px;padding:10px 14px;border:1.5px solid #17402f;border-radius:999px;background:#fff;color:#17402f;font:600 15px/1.25 var(--body);text-decoration:none}
+@media(max-width:1060px){.hero{padding:24px 0 36px}.hero .lede{margin:12px 0 8px}.hero .sm-offer{margin:0 0 14px}.hero .screen{margin-bottom:14px}.hero .screen-cap{margin:8px 0 0;font-size:13px;line-height:1.4}.hero .hero-actions{order:4}.hero .hero-actions .btn{width:100%;max-width:760px}.hero .hero-meta{order:5;margin-top:14px;font-size:14px}.hero .hero-tag{order:6;margin:26px 0 0}}
+@media(max-width:600px){.hero #heroTitle{font-size:clamp(31px,8.6vw,42px);max-width:none}.hero .lede{font-size:16px;line-height:1.42}}
+</style>
 
 <!-- SEO Meta Tags -->
 <title>Santa Magic | Personalised video messages from Santa and Mrs Claus</title>
@@ -736,7 +748,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
     <img src="https://paymegpt.com/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" alt="Santa in his toy workshop, ready to record" width="1600" height="900">
     <button class="play" type="button" data-play aria-label="Play the sample video, Santa's message for Ollie">
      <span class="play-btn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10l9-5z" fill="currentColor"/></svg></span>
-     <span class="play-label">Santa's message for Ollie<small>Sample video, 74 seconds, sound on</small></span>
+     <span class="play-label">Santa's message for Ollie<small>Tap to hear him. 74 second sample</small></span>
     </button>
    </div>
    <p class="screen-cap">Ollie is our example. You choose the details, approve the script and hear the voice before we make your video.</p>
@@ -835,7 +847,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
   <div class="cast">
    <figure>
     <div class="arch"><img src="https://paymegpt.com/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" alt="Santa in his toy workshop" loading="lazy"></div>
-    <figcaption><h3>Toy Workshop Santa</h3><p>Surrounded by the elves' handiwork, a week before the big night.</p></figcaption>
+    <figcaption><h3>Toy Workshop Santa</h3><p>Surrounded by the elves' handiwork, just before the big night.</p></figcaption>
    </figure>
    <figure>
     <div class="arch"><img src="https://paymegpt.com/objects/quick-uploads/1064/6d64d895d60b271a.jpg" alt="Santa in his favourite chair at the North Pole" loading="lazy"></div>
@@ -925,7 +937,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
 
   </div>
   <div class="order-card">
-   <h2 class="sm-order-title sd-old">Order your video</h2><div class="sd-preview-only"><h2 class="sd-title">Write your free Santa script</h2><p class="sd-note">Start with a first name. Add a favourite moment to make it personal. No card needed.</p><button class="sd-skip" id="sdSkip" type="button">Already decided? Go to checkout</button></div>
+   <h2 class="sm-order-title sd-old">Order your video</h2>   <div class="sd-preview-only"><h2 class="sd-title">Write your free Santa script</h2><p class="sd-note">Start with a first name. Add a favourite moment to make it personal. No card needed.</p><button class="sd-skip" id="sdSkip" type="button">Ready to order? Go straight to checkout</button></div>
    <div class="price sd-old">A$14.95</div>
    <p class="price-sub">Video A$14.95 each incl. GST · Voice preview after payment</p>
    <p class="for-note" id="forNote" role="status"></p>
@@ -941,7 +953,7 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
     <h3 id="sd-pay" class="sd-preview-only">Order your video</h3><label hidden for="name">Your first name (optional)</label>
     <input id="name" name="name" type="hidden" value="">
     <label for="email">Email for your Studio code and video</label>
-    <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+    <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="emailErr"><p class="err" id="emailErr" role="alert"></p>
     <p class="fine" style="text-align:left;margin:6px 0 0">If you leave checkout unfinished, we’ll email one reminder after 30 minutes. You can unsubscribe.</p>
     <input type="checkbox" id="smFinalOpt" hidden disabled>
     <p class="total" id="total" aria-live="polite">Total: A$14.95</p>
@@ -1031,6 +1043,29 @@ body:has(#buyForm:focus-within) #smPro{display:none!important}
  }
  document.querySelectorAll('[data-play]').forEach(function(b){b.addEventListener('click',playSample);});
 
+ // Silent looping preview of the sample. Skipped on data saver, slow networks and reduced motion.
+ (function(){
+  var net=navigator.connection||{};
+  if(window.__smPaid||net.saveData||/2g/.test(net.effectiveType||'')||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  function peek(){
+   if(started)return;
+   var p=document.createElement('video');
+   p.className='sm-peek';p.muted=true;p.defaultMuted=true;p.playsInline=true;p.setAttribute('muted','');p.setAttribute('playsinline','');p.setAttribute('aria-hidden','true');p.tabIndex=-1;p.preload='metadata';
+   p.addEventListener('playing',function(){if(!started)screen.classList.add('peeking');});
+   p.addEventListener('timeupdate',function(){if(p.currentTime>14)p.currentTime=0;});
+   function stop(){screen.classList.remove('peeking');p.remove();}
+   p.addEventListener('error',stop);
+   screen.insertBefore(p,screen.querySelector('.play'));
+   p.src=SRC;
+   new IntersectionObserver(function(entries){
+    if(started||!p.isConnected)return;
+    if(!entries[0].isIntersecting){p.pause();return;}
+    var run=p.play();if(run&&run.catch)run.catch(function(x){if(x&&x.name==='NotAllowedError')stop();});
+   },{threshold:.35}).observe(screen);
+  }
+  if(document.readyState==='complete')setTimeout(peek,500);else window.addEventListener('load',function(){setTimeout(peek,500);});
+ })();
+
  var forMap={child:'',family:'A message for someone special. Santa will make it a warm one.',friend:'One for a friend or co-worker. Santa has a good sense of humour.'};
  try{var f=new URLSearchParams(location.search).get('for');if(f&&forMap[f]){var fn=document.getElementById('forNote');fn.textContent=forMap[f];fn.classList.add('show');}}catch(e){}
 
@@ -1067,8 +1102,9 @@ form.addEventListener('submit',async function(e){
  e.preventDefault();
  if(btn.disabled||pending)return;
  var v=email.value.trim();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){window.smStage?.('sm_email_error');err.textContent='Enter a valid email address. Your order code is sent there.';err.classList.add('show');email.focus();return;}
- err.classList.remove('show');
+ var mailNote=document.getElementById('emailErr');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||/@(gmial|gmal|gamil|gnail|hotmial|hotmal|outlok)\.|\.(con|cmo|comm|vom|coma)$/i.test(v)){window.smStage?.('sm_email_error');mailNote.textContent=v?'Please check your email address. Your order code and video are sent there.':'Add your email so we can send your order code and video.';mailNote.classList.add('show');email.setAttribute('aria-invalid','true');email.focus();return;}
+ mailNote.classList.remove('show');email.removeAttribute('aria-invalid');err.classList.remove('show');
  if(!window.fetch||!window.AbortController){reset('Payment is still loading. Please try again in a moment.');smMeasure('sm_checkout_unavailable');return;}
  var q=qtyNow(),amount=Math.round(q*PRICE_C)/100,names=[].map.call(namesBox.querySelectorAll('input[id^=vn]'),function(i){return clean(i.value);});
  pending=true;
@@ -1141,7 +1177,7 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
  if(!bar||!hero||!order||!('IntersectionObserver' in window)){return;}
  var heroOn=true,orderOn=false;
  function upd(){bar.classList.toggle('show',!heroOn&&!orderOn);}
- new IntersectionObserver(function(e){heroOn=e[0].isIntersecting;upd();}).observe(hero);
+ new IntersectionObserver(function(e){heroOn=e[0].isIntersecting;upd();}).observe(document.getElementById('heroCta')||hero);
  new IntersectionObserver(function(e){orderOn=e[0].isIntersecting;upd();},{threshold:0}).observe(order);
 })();
 </script>
@@ -1216,7 +1252,7 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
  document.addEventListener('click',function(e){var b=bubble();if(b&&b.contains(e.target)){mark('open');hide();}},true);
  var form=document.getElementById('buyForm');if(form){form.addEventListener('submit',function(){mark('checkout');hide();});}
  if(window.smCancelled){setTimeout(function(){show('cancel');},5000);}
- document.addEventListener('play',function(e){if(e.target&&e.target.tagName==='VIDEO')played=true;},true);
+ document.addEventListener('play',function(e){if(e.target&&e.target.tagName==='VIDEO'&&!e.target.muted)played=true;},true);
  document.addEventListener('pause',function(e){var v=e.target;if(!v||v.tagName!=='VIDEO'||!v.closest||!v.closest('#screen'))return;if(v.duration>0&&v.currentTime>=v.duration/2){setTimeout(function(){show('sample');},1500);}},true);
  var order=document.getElementById('order'),hero=document.getElementById('sample');
  if(order&&'IntersectionObserver' in window){
@@ -1262,24 +1298,24 @@ function metric(event){
 }
 window.smStage=metric;
 let attempts=0;
-async function writeStory(n,a,b,speaker){
- const control=new AbortController(),timer=setTimeout(()=>control.abort(),14500);
- try{
- if(++attempts>12)throw Error();
- const story={speaker,recipient:'RECIPIENT',proud:a,loves:b};
- const key=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(36)).join('');
- const r=await fetch('https://paymegpt.com/api/responses/v3',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({widgetId:66620359,trackingId:'vis_'+Date.now()+'_'+key,currentUrl:'https://santamagic.com.au/',stream:false,messages:[{role:'user',content:JSON.stringify(story)}]})});
- if(!r.ok)throw Error();
- const d=await r.json(),t=String(d.text||'').trim();
- if(!d.success||!/^Hello, RECIPIENT[!,\.]/i.test(t)||!t.slice(0,145).includes(speaker)||!(/Merry Christmas/i.test(t.slice(-175)))||wordCount(t)<100||wordCount(t)>180||t.length>1900||/[<>@{}\[\]*]|https?:|www\.|\d{3}|I promise|I.ll bring you|under your tree|your address/i.test(t))throw Error();
- return t.replace(/RECIPIENT/gi,()=>n)
- }finally{clearTimeout(timer)}
-}
-function collect(){
- return Array.from(box.querySelectorAll('input[id^=vn]'),(el,i)=>{
- const r=rows[i];return r&&r.text.trim()&&!r.dirty&&r.name===el.value.trim().replace(/\s+/g,' ')?r:{name:el.value.trim(),text:''}
- })
-}
+async  function writeStory(n,a,b,speaker){
+  const control=new AbortController(),timer=setTimeout(()=>control.abort(),14500);
+  try{
+  if(++attempts>12)throw Error();
+  const story={speaker,recipient:'RECIPIENT',proud:a,loves:b};
+  const key=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(36)).join('');
+  const r=await fetch('https://paymegpt.com/api/responses/v3',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({widgetId:66620359,trackingId:'vis_'+Date.now()+'_'+key,currentUrl:'https://santamagic.com.au/',stream:false,messages:[{role:'user',content:JSON.stringify(story)}]})});
+  if(!r.ok)throw Error();
+  const d=await r.json(),t=String(d.text||'').trim();
+  if(!d.success||!/^Hello, RECIPIENT[!,\.]/i.test(t)||!t.slice(0,145).includes(speaker)||!(/Merry Christmas/i.test(t.slice(-175)))||wordCount(t)<100||wordCount(t)>180||t.length>1900||/[<>@{}\[\]*]|https?:|www\.|\d{3}|I promise|I.ll bring you|under your tree|your address/i.test(t))throw Error();
+  return t.replace(/RECIPIENT/gi,()=>n)
+  }finally{clearTimeout(timer)}
+ }
+  function collect(){
+   return Array.from(box.querySelectorAll('input[id^=vn]'),(el,i)=>{
+   const r=rows[i];return r&&r.text.trim()&&!r.dirty&&r.name===el.value.trim().replace(/\s+/g,' ')?r:{name:el.value.trim(),text:''}
+   })
+  }
 window.smBindDrafts=function(url){
  const packet={sm_booking:'none'};
  for(let i=1;i<=6;i++)packet['sm_text_'+i]='none';
@@ -1388,8 +1424,8 @@ make.before(meter,shorten);
 let saved=null,writing=false;
 function tally(){
  const used=wordCount(proud.value+' '+love.value);
- meter.textContent=used+' of 20 words across both optional details'+(used>20?' · Remove '+(used-20)+' or try a shorter version.':'');
- shorten.hidden=!saved&&used<=20;
+ meter.hidden=used<=24;meter.textContent=used+' of 30 words'+(used>30?' · Remove '+(used-30)+' or try a shorter version.':'');
+ shorten.hidden=!saved&&used<=30;
  shorten.textContent=saved?'Restore original details':'Suggest a shorter version';
 }
 shorten.onclick=()=>{
@@ -1397,9 +1433,9 @@ shorten.onclick=()=>{
  else{
  saved=[proud.value,love.value];
  const [aa,bb]=saved.map(v=>v.replace(/\b(?:really|very|absolutely|just|so much|this year|recently|always|currently)\b/gi,' ').trim().split(/\s+/).filter(Boolean));
- const k=Math.max(Math.min(10,aa.length),20-bb.length);
+ const k=Math.max(Math.min(15,aa.length),30-bb.length);
  function brief(words,limit){return words.slice(0,limit).join(' ').replace(/[,;. ]+$/,'').replace(/\s+(and|a|an|the|with|of|at|to|on|for|in|his|her|their|from|by)$/i,'')}
- proud.value=brief(aa,k);love.value=brief(bb,20-Math.min(aa.length,k));metric('sm_details_shortened');
+ proud.value=brief(aa,k);love.value=brief(bb,30-Math.min(aa.length,k));metric('sm_details_shortened');
  }
  details();tally();info.textContent=saved?'Check both details before writing your script.':'Original details restored.';
 };
@@ -1413,10 +1449,12 @@ title();
 field.addEventListener('input',title);
 
  make.onclick=async()=>{if(writing)return;
+ const several=/[&,+\/]|\band\b/i.test(input.value);
+ if(!several){const tidy=input.value.replace(/[^A-Za-zÀ-ɏ’' -]/g,' ').replace(/\s+/g,' ').trim();if(tidy&&tidy!==input.value){input.value=tidy;input.dispatchEvent(new Event('sm-name'))}}
  const n=name(),clean=v=>v.trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');
  let a=clean(proud.value).replace(/^(?:i.m proud of you for |you are |you.re )/i,''),b=clean(love.value).replace(/^(?:you love |loves? )/i,'');
- if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,19}$/.test(n)||n.split(' ').length>2){metric('sm_name_error');info.textContent='Use a first name or nickname of up to 20 characters, with at most two words.';input.focus();return}
- if(/https?:|www\.|@|[<>]|\d{3}/i.test(a+' '+b)||wordCount(a+' '+b)>20){metric('sm_detail_error');info.textContent='Use up to 20 words in total, without contact details or links.';return}
+ if(several||!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,29}$/.test(n)||n.split(' ').length>3){metric('sm_name_error');info.textContent=several?'Each script is written for one person. Enter one first name here, then tap “Add a separate video” for the next.':n?'Use a first name or nickname, up to 30 letters.':'Add their first name so Santa knows who he’s talking to.';input.focus();return}
+ if(/https?:|www\.|@|[<>]|\d{3}/i.test(a+' '+b)||wordCount(a+' '+b)>30){metric('sm_detail_error');info.textContent='Use up to 30 words in total, without contact details, long numbers or links.';return}
  if(a&&/^[A-Z][a-z]+ing\b/.test(a))a=a.charAt(0).toLowerCase()+a.slice(1);
 
  const original=JSON.stringify(readHints()),speakerNow=speaker.value;
