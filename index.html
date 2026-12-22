@@ -1399,7 +1399,7 @@ async  function writeStory(n,a,b,speaker,more){
   const control=new AbortController(),timer=setTimeout(()=>control.abort(),24000);
   try{
   if(++attempts>16)throw Error();
-  const story={speaker,recipient:'RECIPIENT',style:more.style,age:more.age,proud:a,loves:b,extra:more.extra};
+  const story={speaker,recipient:'RECIPIENT',style:more.style,age:more.age,proud:a,loves:b,extra:more.extra};for(const k of ['proud','loves','extra'])story[k]=String(story[k]||'').replace(new RegExp('(^|[^A-Za-zÀ-ɏ])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-zÀ-ɏ])','g'),'$1RECIPIENT');
   const key=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(36)).join('');
   const r=await fetch('https://paymegpt.com/api/responses/v3',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({widgetId:92561530,trackingId:'vis_'+Date.now()+'_'+key,currentUrl:'https://santamagic.com.au/',stream:false,messages:[{role:'user',content:JSON.stringify(story)}]})});
   if(!r.ok)throw Error();
