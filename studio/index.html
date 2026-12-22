@@ -2,7 +2,26 @@
 <html lang="en-AU">
 <head>
 <meta name="referrer" content="strict-origin">
+<script id="sm-ad-consent">window.dataLayer=window.dataLayer||[];(function(){window.dataLayer.push(arguments)})('consent','default',{ad_personalization:'denied'});</script>
 <!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NJVHDDVP');</script><!-- End Google Tag Manager -->
+<!-- Google tag (gtag.js) GTM-KX5QXQGB --><script id="sm-google-tag">
+(function(){
+  try{
+    if(navigator.cookieEnabled===false||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
+    var q=new URLSearchParams(location.search);
+    if(q.get('utm_medium')==='qa'||q.get('utm_source')==='sm_qa')sessionStorage.setItem('smExcludeQA','1');
+    if(sessionStorage.getItem('smExcludeQA'))return;
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){window.dataLayer.push(arguments)}
+    gtag('js',new Date());
+    gtag('set',{allow_ad_personalization_signals:false,allow_enhanced_conversions:false});
+    gtag('config','GTM-KX5QXQGB');
+    var s=document.createElement('script');s.async=true;
+    s.src='https://www.googletagmanager.com/gtag/js?id=GTM-KX5QXQGB';
+    document.head.appendChild(s);
+  }catch(e){}
+})();
+</script><!-- End Google tag -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow">
