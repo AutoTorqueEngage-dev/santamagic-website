@@ -1376,6 +1376,14 @@ function metric(event){
  }catch(e){}
 }
 window.smStage=metric;
+const tidyName=el=>{
+ const s=el.value.trim().replace(/\s+/g,' '),r=rows[+el.id.slice(2)];
+ if(!s||(s!==s.toLowerCase()&&(s!==s.toUpperCase()||s.length<4))||(r&&r.text&&r.name===s))return;
+ const t=s.toLowerCase().replace(/(^|[\s'’-])([a-zà-ɏ])/g,(m,x,y)=>x+y.toUpperCase()).replace(/ And /g,' and ');
+ if(t!==s){el.value=t;el.dispatchEvent(new Event('input',{bubbles:true}))}
+};
+box.addEventListener('focusout',e=>{if(/^vn\d$/.test(e.target.id||''))tidyName(e.target)});
+box.addEventListener('click',e=>{if(e.target.closest('button'))box.querySelectorAll('input[id^=vn]').forEach(tidyName)},true);
 const MAILER='https://engage.autotorque.ai/api/webhooks/flow/11143/9e3e55e3481231548c4047d2b70578167287ee6c5d157b2bcf64a23aff16021b';
 let attempts=0;
 async  function writeStory(n,a,b,speaker,more){
