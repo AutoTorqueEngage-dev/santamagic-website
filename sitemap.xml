@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://santamagic.com.au/studio/</loc>
+    <lastmod>2026-12-22T09:15:21.967Z</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://santamagic.com.au/privacy/</loc>
+    <lastmod>2026-12-22T09:15:05.110Z</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://santamagic.com.au/terms/</loc>
+    <lastmod>2026-12-22T09:14:49.020Z</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
     <loc>https://santamagic.com.au/</loc>
     <lastmod>2026-12-22T09:14:23.429Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -11,23 +26,8 @@
     <changefreq>weekly</changefreq>
   </url>
   <url>
-    <loc>https://santamagic.com.au/studio/</loc>
-    <lastmod>2026-12-20T06:47:55.737Z</lastmod>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
     <loc>https://santamagic.com.au/seanszeps/</loc>
     <lastmod>2026-12-14T09:46:14.025Z</lastmod>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
-    <loc>https://santamagic.com.au/terms/</loc>
-    <lastmod>2026-12-14T09:14:22.844Z</lastmod>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
-    <loc>https://santamagic.com.au/privacy/</loc>
-    <lastmod>2026-12-14T09:14:08.862Z</lastmod>
     <changefreq>weekly</changefreq>
   </url>
 </urlset>
