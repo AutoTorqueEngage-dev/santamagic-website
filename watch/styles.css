@@ -58,3 +58,4 @@ h1,h2{font-family:var(--display);font-weight:400;font-variation-settings:"SOFT" 
 .foot-small{margin-top:36px;padding-top:22px;border-top:1px solid rgba(243,223,168,.14);font-size:13.5px;color:#9FB0A7;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media (max-width:700px){body{font-size:16px}.wrap{padding:0 18px}.site-head .wrap{min-height:64px}.brand img{width:40px;height:40px}.brand span{font-size:21px}.nav .hide-sm{display:none}.stage{padding:36px 0 56px}.foot-grid{flex-direction:column}.actions .btn{width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.smNext{width:min(100%,560px);margin:28px auto 0;padding:26px 22px;border-radius:18px;background:#FFF8EC;color:#221915;text-align:center;box-sizing:border-box}.smNext h2{font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 8px;color:#17402F}.smNext p{margin:0 0 16px;color:#4b403a;font-size:16px;line-height:1.55}
