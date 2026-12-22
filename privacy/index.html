@@ -2,7 +2,26 @@
 <html lang="en-AU">
 <head>
 <meta name="referrer" content="strict-origin">
+<script id="sm-ad-consent">window.dataLayer=window.dataLayer||[];(function(){window.dataLayer.push(arguments)})('consent','default',{ad_personalization:'denied'});</script>
 <!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NJVHDDVP');</script><!-- End Google Tag Manager -->
+<!-- Google tag (gtag.js) GTM-KX5QXQGB --><script id="sm-google-tag">
+(function(){
+  try{
+    if(navigator.cookieEnabled===false||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
+    var q=new URLSearchParams(location.search);
+    if(q.get('utm_medium')==='qa'||q.get('utm_source')==='sm_qa')sessionStorage.setItem('smExcludeQA','1');
+    if(sessionStorage.getItem('smExcludeQA'))return;
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){window.dataLayer.push(arguments)}
+    gtag('js',new Date());
+    gtag('set',{allow_ad_personalization_signals:false,allow_enhanced_conversions:false});
+    gtag('config','GTM-KX5QXQGB');
+    var s=document.createElement('script');s.async=true;
+    s.src='https://www.googletagmanager.com/gtag/js?id=GTM-KX5QXQGB';
+    document.head.appendChild(s);
+  }catch(e){}
+})();
+</script><!-- End Google tag -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
@@ -342,7 +361,7 @@ body:has(#donation-success-overlay) [id^="ultra-fast-widget-"]{display:none!impo
 <section class="night legal-hero" data-section="hero">
  <div class="wrap">
   <h1>Privacy policy</h1>
-  <p>Last updated 10 December 2026</p>
+  <p>Last updated 22 December 2026</p>
  </div>
 </section>
 
@@ -421,6 +440,7 @@ body:has(#donation-success-overlay) [id^="ultra-fast-widget-"]{display:none!impo
     <tr><td>Creating the video</td><td>HeyGen</td><td>United States</td></tr>
     <tr><td>Order records</td><td>Google Workspace</td><td>United States and other countries</td></tr>
     <tr><td>Website analytics</td><td>Google Analytics</td><td>United States and other countries</td></tr>
+    <tr><td>Advertising and ad measurement on Google</td><td>Google Ads</td><td>United States and other countries</td></tr>
     <tr><td>Advertising and ad measurement on Facebook and Instagram</td><td>Meta</td><td>United States, Ireland and other countries</td></tr>
     <tr><td>Website hosting</td><td>GitHub Pages</td><td>United States</td></tr>
    </tbody>
@@ -444,10 +464,11 @@ body:has(#donation-success-overlay) [id^="ultra-fast-widget-"]{display:none!impo
 
   <h2 id="cookies">Cookies, analytics and advertising</h2>
   <p>Our website, chat and checkout use cookies and similar technology that are needed for them to work, such as keeping your chat session open and processing payment securely.</p>
-  <p>We also use Google Analytics to understand how our website is used, and the Meta Pixel to show our ads on Facebook and Instagram to people likely to be interested and to measure whether those ads lead to orders. These tools use cookies and collect technical information such as the pages you visit, when you start a checkout and when you place an order.</p>
+  <p>We also use Google Analytics to understand how our website is used, the Google tag to measure whether our ads on Google lead to orders, and the Meta Pixel to show our ads on Facebook and Instagram to people likely to be interested and to measure whether those ads lead to orders. These tools use cookies and collect technical information such as the pages you visit, when you start a checkout and when you place an order.</p>
+  <p>When you place an order, the Google tag sends Google the order value and an order reference so we can see whether the order followed one of our Google ads. We don't send Google your name, your email address or the details about the person your video is for.</p>
   <p>When you enter your email address to order, the Meta Pixel may send Meta a scrambled (hashed) version of it so Meta can match your order to an ad you saw. Meta can't read the scrambled version as an email address, and we never send Meta the details about the person your video is for.</p>
   <p>If you place an order, we may also share a scrambled (hashed) version of your email address with Meta so we don't keep showing you ads for something you've already bought. Meta uses it only to match and exclude you from our ads, and deletes the scrambled data once matching is complete.</p>
-  <p>You can block or delete cookies in your browser settings, and you can manage the ads you see in your Facebook or Instagram ad preferences. Blocking cookies won't stop you ordering or using the Studio.</p>
+  <p>You can block or delete cookies in your browser settings, and you can manage the ads you see in your Facebook or Instagram ad preferences, or in your Google ad settings at myadcenter.google.com. Blocking cookies won't stop you ordering or using the Studio.</p>
 
   <h2 id="changes">Changes and contact</h2>
   <p>We may update this policy from time to time. The latest version is always on this page.</p>
