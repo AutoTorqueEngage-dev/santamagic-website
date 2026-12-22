@@ -94,7 +94,7 @@ window.smOrderGuard={eligibleQty:eligibleQty,match:match,remember:remember,paid:
       if(!info||info.error||info.success===false||info.paid===false)return;
       var item=info.session||info.data?.session||info.data||info;
       var status=item.payment_status||item.paymentStatus||info.payment_status||info.paymentStatus;
-      if(status?status!=='paid':!(item.paid===true||item.status==='paid'||item.verifiedPaid===true))return;
+      if(status?status!=='paid':!(item.paid===true||item.status==='paid'||item.verifiedPaid===true||info.confirmed===true))return;
       if(info.livemode===false||info.refunded||info.amount_refunded>0||item.paid===false||item.livemode===false||item.refunded||item.amount_refunded>0||item.success===false)return;
       var ref=item.sessionId||item.session_id||(/^cs_/.test(item.id||'')?item.id:null);
       if(ref&&ref!==sid||!/^cs_live_/.test(sid))return;
