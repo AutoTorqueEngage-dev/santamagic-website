@@ -403,13 +403,12 @@
 <section class="night studio-hero" data-section="hero">
  <div class="wrap">
   <h1>Welcome to the Studio</h1>
-  <p class="lede">Have your 8-digit code and order email address ready. You can change the message here before recording, at no extra cost.</p>
+  <p class="lede">Type the 8-digit code from your order email to begin. If you’ve already written a message, it’s waiting for you here, word for word.</p>
   <ol class="path">
    <li>Enter your order code</li>
    <li>Choose a character and voice</li>
-   <li>Tell Santa about them</li>
-   <li>Approve the script</li>
-   <li>Hear a voice preview</li>
+   <li>Check the message</li>
+   <li>Hear Santa read it</li>
    <li>Get your video by email</li>
   </ol>
  </div>
@@ -417,10 +416,10 @@
 
 <section id="sd-studio" class="wrap" hidden>
  <div class="sd-paper">
- <h2>Your backup copy</h2>
- <p>Verify your order in the chat with your code and email. Choose a character and voice. If Studio doesn’t offer your draft, copy it below and paste it into the chat. You can still edit it before approval.</p>
+ <h2>Your message is ready</h2>
+ <p>It’s saved with your order, so there’s nothing to write again. Enter your code and email in the chat below, choose the voice, and hear it read aloud. You can still change any words first.</p>
  <div id="sd-saved"></div>
- <p class="sd-note">This backup stays in this tab for up to 24 hours. Clearing it removes the local copy only.</p>
+ <p class="sd-note">This is your own copy, kept on this device for a short time.</p>
  </div>
 </section>
 <script id="sm-studio-draft-v1">
@@ -447,12 +446,12 @@ function draw(){
  rows.forEach((r,i)=>{
  if(!r.text.trim())return;
  const div=document.createElement('div');
- div.innerHTML='<div class="sd-actions"><button type="button"></button><button type="button">View text</button><button type="button">Clear</button></div><textarea hidden readonly rows="7" aria-label="Saved draft"></textarea><p role="status" class="sd-feedback"></p>';
+ div.innerHTML='<div class="sd-actions"><button type="button"></button><button type="button">Read it</button><button type="button">Clear</button></div><textarea hidden readonly rows="7" aria-label="Saved draft"></textarea><p role="status" class="sd-feedback"></p>';
  const [copy,view,clear]=div.querySelectorAll('button'),field=div.querySelector('textarea'),status=div.querySelector('p');
- copy.textContent='Copy '+(rows.length>1?'#'+(i+1)+' ':'')+'for '+r.name;field.value=r.text;
- view.onclick=()=>{field.hidden=!field.hidden;view.textContent=field.hidden?'View text':'Hide text'};
- copy.onclick=async()=>{if(!readDrafts()[i]?.text||readDrafts()[i].text!==field.value){status.textContent='Draft expired or changed. Reload this page.';return}field.hidden=false;await copyDraft(field,status);if(status.textContent.startsWith('Copied')){field.hidden=true;view.textContent='View text'}};
- clear.onclick=()=>{if(clear.textContent==='Clear'){clear.textContent='Remove draft?';setTimeout(()=>clear.textContent='Clear',4500);return}r.text='';r.name='';keepDrafts(rows);draw()};
+ copy.textContent='Copy the message for '+r.name;field.value=r.text;
+ view.onclick=()=>{field.hidden=!field.hidden;view.textContent=field.hidden?'Read it':'Hide it'};
+ copy.onclick=async()=>{if(!readDrafts()[i]?.text||readDrafts()[i].text!==field.value){status.textContent='Draft expired or changed. Reload this page.';return}field.hidden=false;await copyDraft(field,status);if(status.textContent.startsWith('Copied')){field.hidden=true;view.textContent='Read it'}};
+ clear.onclick=()=>{if(clear.textContent==='Clear'){clear.textContent='Remove this copy?';setTimeout(()=>clear.textContent='Clear',4500);return}r.text='';r.name='';keepDrafts(rows);draw()};
  list.appendChild(div)
  })
 }
@@ -502,7 +501,7 @@ draw()
   <section data-section="tips">
    <h2>Good to know</h2>
    <ul class="tips">
-    <li><strong>Share as much as you like</strong>Santa picks his favourite few details so the message feels relaxed and personal. First names are all he needs.</li>
+    <li><strong>Already written your message?</strong>The words you wrote before ordering are used exactly as you left them, unless you choose to change something.</li>
     <li><strong>Every video is one of a kind</strong>Ordered for brothers and sisters? Your order email has a code for each video. Make them one at a time, and each gets its own North Pole story, so no two sound alike.</li>
     <li><strong>You're in control</strong>Ask for script changes, then hear Santa read it before anything is recorded.</li>
     <li><strong>Download to keep it</strong>Your video link stays active for 7 days.</li>
