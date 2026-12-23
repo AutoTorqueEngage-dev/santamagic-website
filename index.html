@@ -1042,9 +1042,9 @@ html.sd-ready:has(#buyForm.sd-has) #sdSkip{display:none!important}
      <button type="button" id="smReview">Back to my details</button>
     </dialog>
     <div class="sm-checkout-confidence"><strong>What happens next?</strong><p>1. We email your order code straight away.</p><p>2. You choose the voice and hear the whole message. If you’ve written one here, it’s already waiting for you.</p><p>3. You approve it, and the video usually arrives within 15 minutes.</p><p>Changed your mind before approving the script? Ask within 30 days for a full refund.</p></div>
-    <button class="btn btn-red" type="submit" id="buyBtn" disabled>Continue to secure payment</button>
+    <button class="btn btn-red" type="submit" id="buyBtn" disabled>Bring your message to life · A$14.95</button>
     <p class="err" id="err" role="alert">Enter a valid email address. Your order code is sent there.</p>
-    <p class="fine sm-payment-trust">Secure one-time payment by Stripe. No account required.</p>
+    <p class="fine sm-payment-trust">Secure one-time payment by Stripe. Hear and approve the voice before the video is made. No account required.</p>
     <p class="fine">By paying you agree to our <a href="https://santamagic.com.au/terms/">Terms</a> and <a href="https://santamagic.com.au/privacy/">Privacy Policy</a>. <a href="mailto:support@santamagic.com.au">Need help?</a></p>
     <p class="sm-existing">Already paid? <a href="https://santamagic.com.au/studio/">Continue an existing order</a> to edit your message before recording. No extra payment needed.</p>
    </form>
@@ -1152,7 +1152,7 @@ function clean(s){s=String(s||'').replace(/[‘’]/g,"'");var g=s.split(/\s*(?:
 function joinNames(a){return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
 var EGS=['Ollie','Mia','Jack','Ruby','Leo','Isla'];
 function qtyNow(){var q=parseInt(sel.value,10);return (q>=1&&q<=6)?q:1;}
-function btnLabel(){return 'Continue to secure payment';}
+function btnLabel(){return 'Bring your message to life · A$'+(qtyNow()*14.95).toFixed(2);}
 function buildNames(){var first=document.getElementById('vn0'),linked=first&&first.getAttribute('data-hero')==='1',q=qtyNow(),old=[].map.call(namesBox.querySelectorAll('input[id^=vn]'),function(i){return i.value;});namesBox.innerHTML='';for(var i=0;i<q;i++){var l=document.createElement('label');l.setAttribute('for','vn'+i);l.textContent=q===1?'Who is it for? First name or nickname':'Video '+(i+1)+': who is it for?';var inp=document.createElement('input');inp.type='text';inp.id='vn'+i;inp.name='sm-v'+(i+1);inp.maxLength=30;inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','words');inp.setAttribute('data-lpignore','true');inp.setAttribute('data-1p-ignore','');inp.placeholder='e.g. '+EGS[i];inp.value=old[i]||'';if(i===0&&linked)inp.setAttribute('data-hero','1');inp.addEventListener('input',function(){this.setAttribute('data-hero','0');});namesBox.appendChild(l);namesBox.appendChild(inp);}totalEl.textContent=q===1?'Total: A$14.95':'Total: A$'+money(q)+' for '+q+' videos';btn.textContent=btnLabel();if(typeof updAdd==='function'){updAdd();}}
 var addP=document.getElementById('addMore'),addLead=document.getElementById('addMoreLead'),addBtn=document.getElementById('addBtn');
 function updAdd(){var q=qtyNow();addP.hidden=q>=6;addLead.style.display=q===1?'':'none';}
@@ -1442,11 +1442,11 @@ window.smBindDrafts=function(url){
 };
 function refreshTitle(){
  const valid=collect(),one=valid.length===1&&valid[0].text.trim(),btn=byId('buyBtn');
- if(!btn.disabled)btn.textContent='Continue to secure payment · A$'+(valid.length*14.95).toFixed(2);
+ if(!btn.disabled)btn.textContent=(valid.length>1?'Bring your messages to life':'Bring your message to life')+' · A$'+(valid.length*14.95).toFixed(2);
  const ready=valid.length>0&&valid.every(r=>r.text.trim());form.classList.toggle('sd-has',ready);
  byId('sd-pay').textContent=one?'Bring '+valid[0].name+'’s message to life':valid.length===1?'Order your video':'Order '+valid.length+' videos';
  byId('addMore').classList.toggle('offer-ready',!!one);
- if(one)byId('addMoreLead').textContent='Is there a brother, sister or cousin too? Each gets their own message, and no two sound alike.';
+ if(one)byId('addMoreLead').textContent='Want a separate message for someone else? You can also include siblings in one shared video.';
  else byId('addMoreLead').textContent='Another little one on your list? Each gets their own message.';
 }
 form.addEventListener('input',()=>queueMicrotask(refreshTitle));
