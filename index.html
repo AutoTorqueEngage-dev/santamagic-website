@@ -172,12 +172,14 @@ window.smOrderGuard={eligibleQty:eligibleQty,match:match,remember:remember,paid:
    return hex(b);
  };
  function resumeFallback(){
-   function show(){var note=document.getElementById('checkoutStatus');if(!note)return;note.hidden=false;note.textContent='We couldn’t reopen your previous checkout in this browser. If you’ve already paid, use Continue an existing order below. Otherwise, review your details and continue to secure payment.';}
+   if(window.smFromReminder)return;
+   function show(){var note=document.getElementById('checkoutStatus');if(!note)return;note.hidden=false;note.textContent='Welcome back! Add their name below and we’ll write Santa’s message for free, before you pay. Already paid? Use Continue an existing order below.';}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show();
  }
- var match=location.hash.match(/^#order\?resume=([a-f0-9]{64}|none)$/);
+ var match=location.hash.match(/^#order\?resume=([a-f0-9]{64}|none)(?:&(msg=p[A-Za-z0-9_-]{20,16000}))?$/);
  if(!match)return;
- try{history.replaceState(null,'',location.pathname+location.search+'#order');}catch(e){}
+ window.smFromReminder=!!match[2];
+ try{history.replaceState(null,'',location.pathname+location.search+'#'+(match[2]||'order'));}catch(e){}
  if(!item||match[1]==='none'||!window.crypto||!crypto.subtle){resumeFallback();return;}
  (async function(){
    var key=await crypto.subtle.importKey('raw',bytes(match[1]),'AES-GCM',false,['decrypt']);
@@ -1358,14 +1360,14 @@ function keepDrafts(rows){
 }
  // An emailed message opens again from the part of the link after #, which never reaches a server.
 async function openLink(){
- const m=location.hash.match(/^#msg=([zp])([A-Za-z0-9_-]{20,3600})$/);if(!m)return null;
+ const m=location.hash.match(/^#msg=([zp])([A-Za-z0-9_-]{20,16000})$/);if(!m)return null;
  try{
  let bytes=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
  if(m[1]==='z')bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
- const [name,text]=JSON.parse(new TextDecoder().decode(bytes));
+ const saved=JSON.parse(new TextDecoder().decode(bytes)),list=Array.isArray(saved[0])?saved:[saved];
  history.replaceState(null,'',location.pathname+location.search+'#order');
- if(typeof name!=='string'||typeof text!=='string'||!name||name.length>30||text.length>2400||/[<>{}@]|https?:|www\./i.test(name+text))return null;
- return {name,text,entered:name}
+ if(!list.length||list.length>6||!list.some(r=>r[0])||list.some(([name,text])=>typeof name!=='string'||typeof text!=='string'||(!name&&(text||list.length<2))||name.length>30||text.length>2400||/[<>{}@]|https?:|www\./i.test(name+text)))return null;
+ return list.map(([name,text])=>({name,text,entered:name}))
  }catch(e){return null}
 }
 async function makeLink(name,text){
@@ -1381,7 +1383,9 @@ async function copyDraft(field,status){
 
  const box=document.getElementById('names'),qty=document.getElementById('qty'),tag=document.getElementById('tagName'),form=document.getElementById('buyForm');
  if(!box||!form||!qty||!tag||!document.getElementById('vn0')||window.__smPaid){try{if(window.__smPaid)localStorage.removeItem(draftKey)}catch(e){}return}
- const linked=await openLink(),restore=true;const rows=linked?[linked]:readDrafts(), byId=id=>document.getElementById(id);
+ const linked=await openLink(),restore=true,kept=readDrafts();
+ // A reminder never replaces a message this browser has already kept for the same child.
+ const rows=linked&&!(window.smFromReminder&&linked.every(l=>kept.some(k=>k.text&&k.name===l.name)))?linked:kept, byId=id=>document.getElementById(id);
  function track(event){try{if(window.smAttributionAllowed&&window.smAttributionAllowed()&&!window.smTrackingTestEmail(byId('email').value))(window.dataLayer=window.dataLayer||[]).push({event})}catch(e){}}
 
 const byEmail=()=>byId('email').value;
@@ -1651,12 +1655,12 @@ field.addEventListener('input',title);
  });
  if(rows.some(r=>r.text))persist()
  }
- if(restore&&rows.length&&rows.some(r=>r.text)){
+ if(restore&&rows.length&&(linked||rows.some(r=>r.text))){
  qty.value=String(rows.length);qty.dispatchEvent(new Event('change'));
  rows.forEach((r,i)=>{if(byId('vn'+i))byId('vn'+i).value=typeof r.entered==='string'?r.entered:r.name});
  }
  paint();
- if(linked)setTimeout(()=>{document.querySelector('.sd-result')?.scrollIntoView();metric('sm_draft_reopened')},300);
+ if(linked)setTimeout(()=>{(document.querySelector('.sd-result:not([hidden])')||byId('vn0'))?.scrollIntoView({block:rows.some(r=>r.text)?'start':'center'});metric('sm_draft_reopened')},300);
  // Once a message is ready, every order button goes to it instead of back to an empty form.
  document.querySelectorAll('a[href="#order"]').forEach(link=>link.addEventListener('click',e=>{if(!form.classList.contains('sd-has'))return;e.preventDefault();document.querySelector('.sd-result:not([hidden])')?.scrollIntoView()}));
  new MutationObserver(()=>{if(!byId('sd0'))paint()}).observe(box,{childList:true});
