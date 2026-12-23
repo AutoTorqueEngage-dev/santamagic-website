@@ -306,6 +306,7 @@ body:has(#donation-success-overlay) [id^="ultra-fast-widget-"]{display:none!impo
 #smPro .sp-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;color:#6B5F57;font-size:22px;line-height:1;cursor:pointer;border-radius:50%}
 #smPro .sp-x:hover{background:rgba(0,0,0,.06)}
 body:has(#buyForm:focus-within) #smPro{display:none!important}
+html.sm-pro #ultra-fast-widget-popup-2686379{display:none!important}
 @media (prefers-reduced-motion:reduce){#smPro{transition:none}}
 </style>
 <style id="sm-guard-style">
@@ -1293,15 +1294,15 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
  var ID='2686379',KEY='smProV1',mem=null,shown=false,el=null,t0=Date.now(),played=false,orderOn=false,orderTimer=null;
  var MSG={
   cancel:{t:"Checkout didn't go through? I can help with payment options or any questions before you try again.",b:'Get help'},
-  sample:{t:"That's Ollie's video. What would Santa mention in yours? Tell me one happy moment and I'll show you an idea.",b:'Show me an idea'},
-  order:{t:"Not sure what Santa should say? Tell me one thing that made you smile this year and I'll help you start.",b:'Help me start'},
-  browse:{t:"Who would you love Santa to surprise? Tell me one thing about them and I'll show you what he could say.",b:'Show me an idea'}
+  sample:{t:"That's Ollie's video. Want to see an example of what Santa could say in yours?",b:'Show me an example'},
+  order:{t:"Not sure what Santa should say? I can show you an example and help you start.",b:'Help me start'},
+  browse:{t:"Want to see an example of what Santa could say to someone you love?",b:'Show me an example'}
  };
  function seen(){if(mem)return mem;try{return sessionStorage.getItem(KEY);}catch(e){return null;}}
  function mark(v){mem=v;try{sessionStorage.setItem(KEY,v);}catch(e){}}
  function bubble(){return document.getElementById('ultra-fast-widget-bubble-'+ID);}
- function chatOpen(){var p=document.getElementById('ultra-fast-widget-popup-'+ID);if(!p)return false;try{var s=getComputedStyle(p);return s.display!=='none'&&s.visibility!=='hidden'&&p.offsetHeight>120;}catch(e){return false;}}
- function push(ev,trig){try{if(window.smAttributionAllowed&&!window.smAttributionAllowed())return;window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:ev,sm_proactive:trig});}catch(e){}}
+ function chatOpen(){var p=document.getElementById('ultra-fast-widget-container-'+ID);if(!p)return false;try{var s=getComputedStyle(p);return s.display!=='none'&&s.visibility!=='hidden'&&p.offsetHeight>120;}catch(e){return false;}}
+ function push(ev,trig){ try{if(window.smAttributionAllowed&&!window.smAttributionAllowed())return;window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:ev,sm_proactive:trig});if(window.smStage)window.smStage(ev);}catch(e){}}
  function hide(){if(el){el.remove();el=null;}}
  function canShow(){
   if(shown||window.__smPaid||seen())return false;
@@ -1313,7 +1314,7 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
  }
  function show(trig){
   if(!canShow())return;
-  shown=true;mark(trig);
+  shown=true;mark(trig);document.documentElement.classList.add('sm-pro');
   var m=MSG[trig];el=document.createElement('div');el.id='smPro';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
   var p=document.createElement('p');p.textContent=m.t;
   var go=document.createElement('button');go.type='button';go.className='sp-go';go.textContent=m.b;
@@ -1325,20 +1326,21 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
   x.addEventListener('click',function(){push('sm_proactive_dismiss',trig);hide();});
   setTimeout(hide,45000);
  }
- document.addEventListener('click',function(e){var b=bubble();if(b&&b.contains(e.target)){mark('open');hide();}},true);
+ var opened=false;document.addEventListener('click',function(e){var b=bubble(),p=document.getElementById('ultra-fast-widget-popup-'+ID);if(b&&b.contains(e.target)||p&&p.contains(e.target)&&!/^\s*[×x✕]\s*$/i.test(e.target.textContent)){if(!opened&&!chatOpen()){opened=true;if(window.smStage)window.smStage('sm_chat_open');}mark('open');hide();}},true);
  var form=document.getElementById('buyForm');if(form){form.addEventListener('submit',function(){mark('checkout');hide();});}
  if(window.smCancelled){setTimeout(function(){show('cancel');},5000);}
  document.addEventListener('play',function(e){if(e.target&&e.target.tagName==='VIDEO'&&!e.target.muted)played=true;},true);
  document.addEventListener('pause',function(e){var v=e.target;if(!v||v.tagName!=='VIDEO'||!v.closest||!v.closest('#screen'))return;if(v.duration>0&&v.currentTime>=v.duration/2){setTimeout(function(){show('sample');},1500);}},true);
  var order=document.getElementById('order'),hero=document.getElementById('sample');
  if(order&&'IntersectionObserver' in window){
-  new IntersectionObserver(function(en){orderOn=en[0].isIntersecting;if(orderOn){if(!orderTimer)orderTimer=setTimeout(function(){orderTimer=null;if(orderOn)show('order');},30000);}else if(orderTimer){clearTimeout(orderTimer);orderTimer=null;}},{threshold:0.15}).observe(order);
+  new IntersectionObserver(function(en){orderOn=en[0].isIntersecting; if(orderOn){if(!orderTimer)orderTimer=setTimeout(function(){orderTimer=null;if(orderOn)show('order');},15000);}else if(orderTimer){clearTimeout(orderTimer);orderTimer=null;}},{threshold:0.15}).observe(order);
  }
  var iv=setInterval(function(){
   if(shown||seen()){clearInterval(iv);return;}
-  var past=hero?window.scrollY>hero.offsetHeight:window.scrollY>600;
-  if(Date.now()-t0>=40000&&past&&!played&&!orderOn){clearInterval(iv);show('browse');}
- },5000);
+  // Ten seconds once they start scrolling, a little longer for someone still reading the top.
+  var on=Date.now()-t0,moved=window.scrollY>150;
+  if((moved?on>=10000:on>=18000)&&!document.hidden&&!played&&!orderOn&&canShow()){clearInterval(iv);show('browse');}
+ },1000);
 })();
 </script>
 <script id="sm-free-draft-v4">
