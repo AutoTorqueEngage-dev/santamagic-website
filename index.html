@@ -6,7 +6,13 @@
 <script id="sm-chat-start">(function(){
  /* A chat link carries a first name and a happy moment after the #, which is never sent to a server. Clear it before anything else loads. */
  var m=location.hash;if(m.indexOf('#for=')!==0)return;
- var o={};m.slice(1).split('&').slice(0,8).forEach(function(p){var i=p.indexOf('='),k=p.slice(0,i),v=p.slice(i+1).replace(/\+/g,' ');if(!/^(for|proud|love|also|idea|ex)$/.test(k))return;try{v=decodeURIComponent(v);}catch(e){}
+ var o={};if(m.includes('&letter=')){
+ var q=new URLSearchParams(m.slice(1)),name=(q.get('for')||'').trim(),msg=(q.get('letter')||'').replace(/~/g,'\n\n').trim();
+ history.replaceState(null,'',location.pathname+location.search+'#order');
+ if(/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,29}$/.test(name)&&msg.startsWith('Hello, '+name+'!')&&msg.endsWith('Merry Christmas, '+name+'!')&&/Santa|Mrs Claus/.test(msg.slice(0,110))&&msg.length<=1900&&msg.split(/\s+/).length>=160&&msg.split(/\s+/).length<=198&&!/[{}<>@\x60\[\]0-9]|https?:|www\.|\.{3}|…/i.test(msg)){
+ window.smLetter={name:name,entered:name,text:msg};
+ }else window.smBrokenLetter=true;return;
+ }m.slice(1).split('&').slice(0,8).forEach(function(p){var i=p.indexOf('='),k=p.slice(0,i),v=p.slice(i+1).replace(/\+/g,' ');if(!/^(for|proud|love|also|idea|ex)$/.test(k))return;try{v=decodeURIComponent(v);}catch(e){}
   o[k]=v.replace(k==='for'?/[^A-Za-z\u00C0-\u024F'\u2019 -]/g:/[^A-Za-z\u00C0-\u024F0-9'\u2019 -]/g,' ').replace(/\d{4,}/g,' ').replace(/\s+/g,' ').trim().slice(0,k==='for'?30:130);});
  history.replaceState(null,'',location.pathname+location.search+'#order');
  if(o['for'])window.smStart=o;
@@ -801,7 +807,7 @@ html.sd-ready:has(#buyForm.sd-has) #sdSkip{display:none!important}
  <div class="wrap hero-grid">
   <div class="hero-copy">
    <h1 id="heroTitle">Imagine <span class="who" id="heroWho">their face</span> when Santa says their name.</h1>
-   <p class="lede">Turn a favourite memory from this year into a Christmas video from Santa or Mrs Claus. Read and edit your script for free.</p>
+   <p class="lede"><strong class="sm-eve" hidden>There’s still time to make Christmas magical. </strong>Turn a favourite memory from this year into a Christmas video from Santa or Mrs Claus. Read and edit your script for free.</p>
    <p class="sm-offer">A$14.95 per video <span>· Everything included</span></p>
    <div class="hero-tag">
     <div class="tag">
@@ -1023,11 +1029,11 @@ html.sd-ready:has(#buyForm.sd-has) #sdSkip{display:none!important}
    <form id="buyForm" method="post" novalidate>
     <details id="sd-qty"><summary style="cursor:pointer;padding:8px 0">Ordering more than one video?</summary><label for="qty">How many videos?</label>
     <select id="qty" name="qty"><option value="1">1 video</option><option value="2">2 videos</option><option value="3">3 videos</option><option value="4">4 videos</option><option value="5">5 videos</option><option value="6">6 videos</option></select>
-    <p class="fine" style="text-align:left;margin:6px 0 0">One video per person. Up to 6 in one order.</p></details>
+    <p class="fine" style="text-align:left;margin:6px 0 0">One video can include everyone. Choose more only for separate videos.</p></details>
     <div id="names"></div>
     <p class="fine" hidden id="namesHint" style="text-align:left;margin:6px 0 0"></p>
     <p class="add-more" id="addMore"><span id="addMoreLead">Another little one on your list? Each gets their own message.</span> <button type="button" id="addBtn">+ Add a separate video for A$14.95</button></p>
-    <h3 id="sd-pay" class="sd-preview-only">Order your video</h3><label hidden for="name">Your first name (optional)</label>
+    <h3 id="sd-pay" class="sd-preview-only">Order your video</h3><p class="sm-eve fine" hidden>There’s still time to order. Usually emailed within 15 minutes of final voice approval.</p><label hidden for="name">Your first name (optional)</label>
     <input id="name" name="name" type="hidden" value="">
     <label for="email">Where should we send the video?</label>
     <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="emailErr"><p class="err" id="emailErr" role="alert"></p>
@@ -1058,9 +1064,9 @@ html.sd-ready:has(#buyForm.sd-has) #sdSkip{display:none!important}
   <div class="faq">
    <details><summary>How much is it?</summary><p>A$14.95 per video, with everything included. There are no extras at checkout. You can order up to 6 videos in one go.</p></details>
    <details><summary>How long is the video?</summary><p>Up to 90 seconds, which is long enough to feel personal and short enough to watch again and again.</p></details>
-   <details><summary>How long does it take?</summary><p>The Studio takes about 5 to 10 minutes. Once you approve the voice preview, your video is delivered by email within 15 minutes.</p></details>
+   <details><summary>How long does it take?</summary><p>The Studio takes about 5 to 10 minutes. Once you approve the voice preview, your video is usually emailed within 15 minutes.</p></details>
    <details><summary>Can I order for more than one child?</summary><p>Yes. Choose one A$14.95 video for several children together, or order up to six separate videos at A$14.95 each. For a shared video, enter their first names together (or a short family label if they do not fit) and tell Santa about each child in the message. Separate videos each have their own order code and are made one at a time in the Studio.</p></details>
-   <details><summary>Is Santa Magic made with AI?</summary><p>Yes. Santa and Mrs Claus are brought to life with AI video and voice technology. The script is written with you in the Studio, you approve every word, and you hear the voice before the video is made.</p></details>
+   <details><summary>Is Santa Magic made with AI?</summary><p>Yes. Santa and Mrs Claus are brought to life with AI video and voice technology. You can write your message here for free or create it in the Studio, you approve every word, and you hear the voice before the video is made.</p></details>
    <details><summary>Can I make changes?</summary><p>Yes. You can ask for up to 5 rounds of script changes and hear a voice preview, with up to 2 more previews if you'd like a different voice. Because you approve the script and voice first, your video is final once it's made.</p></details>
    <details><summary>Will Santa promise a present?</summary><p>Only if you ask him to. Santa can mention a wish, drop a cheeky hint or say exactly what’s on its way. You choose, and you approve every word.</p></details>
    <details><summary>How do I get my video?</summary><p>After you approve the voice preview, it usually arrives by email within 15 minutes as a link to an MP4 video that plays on phones, tablets, computers and smart TVs. The link stays active for 7 days, so download your video to keep it.</p></details>
@@ -1187,6 +1193,7 @@ form.addEventListener('submit',async function(e){
  pending=true;
  var proceed=false;
  try{proceed=await checkDuplicate(v,names,q);}catch(problem){err.textContent='Please check your order details and try again.';err.classList.add('show');}finally{pending=false;}
+ if(Array.from(form.querySelectorAll('.sd')).some(p=>p.checkDraft&&!p.checkDraft()))return;
  if(!proceed||btn.disabled||email.value.trim()!==v||q!==qtyNow()||JSON.stringify(names)!==JSON.stringify([].map.call(namesBox.querySelectorAll('input[id^=vn]'),function(i){return clean(i.value);})))return;
  var named=names.filter(function(n){return n;}),miss=q-named.length,pn;
  if(q===1){pn='Santa Magic personalised video'+(named[0]?' for '+named[0]:'');}
@@ -1298,7 +1305,7 @@ function reset(msg){form.querySelectorAll('[data-sm-busy]').forEach(function(x){
   cancel:{t:"Checkout didn't go through? I can help with payment options or any questions before you try again.",b:'Get help'},
   sample:{t:"That's Ollie's video. Want to see an example of what Santa could say in yours?",b:'Show me an example'},
   order:{t:"Not sure what Santa should say? I can show you an example and help you start.",b:'Help me start'},
-  browse:{t:"Want to see an example of what Santa could say to someone you love?",b:'Show me an example'}
+  browse:{t:"Who would you love to surprise with a message from Santa?",b:'Help me write it'}
  };
  function seen(){if(mem)return mem;try{return sessionStorage.getItem(KEY);}catch(e){return null;}}
  function mark(v){mem=v;try{sessionStorage.setItem(KEY,v);}catch(e){}}
@@ -1383,7 +1390,7 @@ async function copyDraft(field,status){
 
  const box=document.getElementById('names'),qty=document.getElementById('qty'),tag=document.getElementById('tagName'),form=document.getElementById('buyForm');
  if(!box||!form||!qty||!tag||!document.getElementById('vn0')||window.__smPaid){try{if(window.__smPaid)localStorage.removeItem(draftKey)}catch(e){}return}
- const linked=await openLink(),restore=true,kept=readDrafts();
+ const linked=window.smLetter?[window.smLetter]:await openLink(),restore=true,kept=readDrafts();
  // A reminder never replaces a message this browser has already kept for the same child.
  const rows=linked&&!(window.smFromReminder&&linked.every(l=>kept.some(k=>k.text&&k.name===l.name)))?linked:kept, byId=id=>document.getElementById(id);
  function track(event){try{if(window.smAttributionAllowed&&window.smAttributionAllowed()&&!window.smTrackingTestEmail(byId('email').value))(window.dataLayer=window.dataLayer||[]).push({event})}catch(e){}}
@@ -1397,6 +1404,9 @@ function metric(event){
  }catch(e){}
 }
 window.smStage=metric;
+if(window.smLetter){metric('sm_chat_letter');metric('sm_draft_created')}
+if(window.smBrokenLetter){const note=byId('checkoutStatus');note.hidden=false;note.textContent='Your chat message didn’t come through in full. Please copy it from chat and paste it below before paying.';metric('sm_letter_error')}
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#for='))location.reload()});
 const tidyName=el=>{
  const s=el.value.trim().replace(/\s+/g,' '),r=rows[+el.id.slice(2)];
  if(!s||(s!==s.toLowerCase()&&(s!==s.toUpperCase()||s.length<4))||(r&&r.text&&r.name===s))return;
@@ -1479,7 +1489,7 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  if(byId('sd'+i))return;
  const row=rows[i]||(rows[i]={name:'',text:''});
  const pane=document.createElement('div');pane.className='sd';pane.id='sd'+i;
- pane.innerHTML='<div class="sd-fields"><label><b class="sd-q1">What are you proud of them for?</b><input type="text" autocomplete="off" maxlength="160" placeholder="e.g. riding a bike without training wheels"></label><label><b class="sd-q2">What do they love, or hope for this Christmas?</b><input type="text" autocomplete="off" maxlength="160" placeholder="e.g. drawing dragons, a new scooter"></label><label><b class="sd-q3">Anything else Santa should mention?</b> <span>Optional</span><input type="text" autocomplete="off" maxlength="160" placeholder="e.g. Nan visiting, a hint about a new bike"></label><div class="sd-pair"><label>Age <span>Optional</span><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="e.g. 6"></label><label>Message from<select><option>Santa</option><option>Mrs Claus</option></select></label></div><p class="sd-note">Written with AI from what you share. Please leave out surnames, schools, addresses and anything sensitive.</p><button type="button" class="btn btn-red sd-make">Write my free script</button></div><p class="sd-status" role="status"></p><div class="sd-result" hidden><h3 class="sd-for" tabindex="-1"></h3><div class="sd-letter"></div><label class="sd-editbox" hidden>Change any words you like<textarea rows="12" maxlength="2400" autocomplete="off"></textarea></label><p class="sd-count" role="status"></p><div class="sd-actions"><button type="button">Change the words</button><button type="button">Write it another way</button><button type="button">Change my details</button></div><button type="button" class="sd-next btn btn-red">Continue to video checkout</button><ul class="sd-promise"><li><b>These exact words are saved with your order.</b> You won’t start again.</li><li><b>Hear it before it’s made.</b> Choose the voice and listen to Santa read the whole message.</li><li><b>In your inbox within 15 minutes</b> of your approval, yours to keep.</li></ul><div class="sd-proof"><button type="button" class="sd-watch"><img src="https://paymegpt.com/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" alt="" width="104" height="58" loading="lazy"><span><b>See a finished video</b>Watch Santa’s message for Ollie</span></button><button type="button" class="sd-hear" aria-pressed="false"><i aria-hidden="true"></i><span><b class="sd-hear-t">Hear Santa’s voice</b>A short sample</span></button></div><details class="sd-later"><summary>Not ready yet? Email this message to yourself</summary><div class="sd-mail"><label>Your email<input type="email" autocomplete="email" inputmode="email"></label><label class="sd-tick"><input type="checkbox"> Send me one reminder before orders close on 24 December</label><button type="button" class="sd-send">Email it to me</button><p class="sd-mailnote" role="status"></p></div></details><p class="sd-handoff"></p><p class="sd-feedback" role="status"></p></div>';
+ pane.innerHTML='<div class="sd-fields"><label><b class="sd-q1">What are you proud of them for?</b><input type="text" autocomplete="off" maxlength="160" placeholder="e.g. riding a bike without training wheels"></label><label><b class="sd-q2">What do they love, or hope for this Christmas?</b><input type="text" autocomplete="off" maxlength="160" placeholder="e.g. drawing dragons, a new scooter"></label><label><b class="sd-q3">Anything else Santa should mention?</b> <span>Optional</span><input type="text" autocomplete="off" maxlength="160" placeholder="e.g. Nan visiting, a hint about a new bike"></label><div class="sd-pair"><label>Age <span>Optional</span><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="e.g. 6"></label><label>Message from<select><option>Santa</option><option>Mrs Claus</option></select></label></div><p class="sd-note">Written with AI from what you share. Please leave out surnames, schools, addresses and anything sensitive.</p><button type="button" class="btn btn-red sd-make">Write my free script</button></div><p class="sd-status" role="status"></p><div class="sd-result" hidden><h3 class="sd-for" tabindex="-1"></h3><div class="sd-letter"></div><label class="sd-editbox" hidden>Change any words you like<textarea rows="12" maxlength="2400" autocomplete="off"></textarea></label><p class="sd-count" role="status"></p><div class="sd-actions"><button type="button">Change the words</button><button type="button">Write it another way</button><button type="button">Change my details</button></div><p class="sm-feel" hidden></p><button type="button" class="sd-next btn btn-red">Continue to video checkout</button><ul class="sd-promise"><li><b>Your words carry over to your order.</b> No need to start again.</li><li>After payment, check pronunciation with up to <b>3 voice previews</b> before approving.</li><li>Usually emailed within <b>15 minutes of approval.</b> One payment, no subscription.</li></ul><div class="sd-proof"><button type="button" class="sd-watch"><img src="https://paymegpt.com/objects/quick-uploads/1064/0cb8ec88451a68aa.jpg" alt="" width="104" height="58" loading="lazy"><span><b>See a finished video</b>Watch Santa’s message for Ollie</span></button><button type="button" class="sd-hear" aria-pressed="false"><i aria-hidden="true"></i><span><b class="sd-hear-t">Hear Santa’s voice</b>A short sample</span></button></div><details class="sd-later"><summary>Not ready yet? Email this message to yourself</summary><div class="sd-mail"><label>Your email<input type="email" autocomplete="email" inputmode="email"></label><label class="sd-tick"><input type="checkbox"> Send me one reminder before orders close on 24 December</label><button type="button" class="sd-send">Email it to me</button><p class="sd-mailnote" role="status"></p></div></details><p class="sd-handoff"></p><p class="sd-feedback" role="status"></p></div>';
  input.after(pane);
  const find=s=>pane.querySelector(s),[proud,love,extra,age]=pane.querySelectorAll('.sd-fields input'),speaker=find('select'),field=find('textarea'),info=find('.sd-status'),result=find('.sd-result'),fields=find('.sd-fields'),make=find('.sd-make'),letter=find('.sd-letter'),editbox=find('.sd-editbox'),[words,again,change]=pane.querySelectorAll('.sd-actions button');
  const show=on=>{fields.hidden=on;result.hidden=!on};
@@ -1523,6 +1533,7 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  // Several names in one box: suggest a video each first, then happily write one for everybody.
  let together=row.text?row.name:'';
  const people=v=>v.split(/\s*(?:[,&+\/]|\band\b)\s*/i).map(x=>x.replace(/[^A-Za-zÀ-ɏ’' -]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean),allOf=a=>a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+ if(window.smBrokenLetter&&i===0){let paste=document.createElement('textarea');paste.maxLength=2400;paste.placeholder='Paste the message from chat here';paste.setAttribute('aria-label',paste.placeholder);let use=document.createElement('button');use.type='button';use.className='sm-help';use.textContent='Use this message';info.before(paste,use);use.onclick=()=>{if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,29}$/.test(name())||!paste.value.trim()){info.textContent='Add their first name and paste the message.';return}field.value=paste.value.trim();row.base=readHints();row.dirty=false;update();show(true);title();paste.remove();use.remove();byId('checkoutStatus').hidden=true;window.smBrokenLetter=false}}
  const leftNote=document.createElement('p');leftNote.className='sd-note';leftNote.setAttribute('role','status');letter.before(leftNote);
  const group=document.createElement('div');group.className='sd-actions sd-group';group.hidden=true;group.innerHTML='<button type="button"></button><button type="button"></button>';info.after(group);
  const groupBtns=group.querySelectorAll('button');
@@ -1557,6 +1568,9 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  undo.onclick=()=>{input.value=row.name;input.setAttribute('data-hero','0');row.dirty=false;applyHints(row.base);row.hints=readHints();checkName();tally();title()};
  discard.onclick=()=>{row.text='';row.dirty=false;field.value='';info.textContent='You can personalise after payment.';options.hidden=true;show(false);persist();title();make.textContent='Write my free script';byId('sdSkip').click()};
  pane.checkDraft=()=>{
+ if((window.smBrokenLetter&&i===0&&!row.text.trim())||row.text&&(!row.text.trim()||row.text.length>2400||/[{}<>@\x60]|https?:|www\.|\d{5}/i.test(row.text))){
+ const note=result.hidden?info:find('.sd-feedback');note.textContent='Please check your message before payment. Use plain words without links, contact details or special symbols.';note.scrollIntoView({block:'center'});return false}
+ 
  if(writing){info.textContent='Your new message is nearly ready. Please wait a moment before paying.';info.scrollIntoView({block:'center'});return false} if(sample()&&!row.exOk&&!row.dirty&&active()){demoAsk.firstChild.textContent='Before you pay: this message still has made-up details. Swap in the real ones, or choose Keep these details.';demoAsk.hidden=false;demo.scrollIntoView({block:'center'});return false}if(!row.text||active()&&!row.dirty)return true;metric('sm_draft_mismatch');
  checkName();info.tabIndex=-1;info.focus({preventScroll:true});info.scrollIntoView({block:'center'});return false
  };
@@ -1611,7 +1625,23 @@ function tally(){
 }
 fields.addEventListener('input',tally);tally();ask();
 const nextBtn=find('.sd-next');
+const feel=find('.sm-feel'),help=document.createElement('button');help.type='button';help.className='sm-help';help.hidden=true;find('.sd-proof').after(help);
+help.onclick=()=>{metric('sm_draft_help');help.hidden=true;words.click()};
+let later;
+function reaction(){
+ clearTimeout(later);help.hidden=true;feel.hidden=true;
+ if(!active()||sample()&&!row.exOk||!field.value.trim())return;
+ const who=speaker.value==='Mrs Claus'?'Mrs Claus':'Santa',n=name();
+ const script=field.value,lower=script.toLowerCase();
+ const cues=(row.base?[row.base[0],row.base[1]]:[]).filter(Boolean).join(' ').toLowerCase().split(/\W+/).filter(w=>w.length>=4&&!/^(this|that|have|they|with|from|very|their|when|your|about|just|what|been|into|really|loves|love|like|first|little)$/.test(w));
+ const topics=[['kindy','kindy'],['preschool','preschool'],['cricket','cricket'],['penguin','penguins'],['training wheels','riding without training wheels'],['ice skating','ice skating'],['football','footy'],['dinosaurs','dinosaurs'],['swimming','swimming'],['soccer','soccer'],['ballet','ballet'],['bike','bike riding'],['maths','maths'],['new friends','making new friends'],['dancing','dancing'],['gymnastics','gymnastics'],['reading','reading']].filter(([key])=>new RegExp('\\b'+key+'s?\\b','i').test(script));
+ const chunk=script.split(/(?<=[.!?])\s+/).filter(s=>s.length<=84&&s.length>14&&!/hello|merry christmas|@|https|[<>]/i.test(s)&&cues.some(w=>s.toLowerCase().includes(w))).sort((a,b)=>a.length-b.length)[0];
+ feel.textContent=topics.length?'How do you think '+n+' will react when '+who+' mentions '+topics[0][1]+' in the video?':chunk?'How do you think '+n+' will react when '+who+' says this in the video? “'+chunk+'”':'How do you think '+n+' will react when '+who+' looks into the camera and says '+(people(n).length>1?'their names':'their name')+'?';
+ feel.hidden=false;
+ later=setTimeout(()=>{if(pane.isConnected&&!document.hidden&&!result.hidden&&editbox.hidden&&!window.__smPaid&&!byId('email').value&&!byId('buyBtn').disabled&&!form.contains(document.activeElement?.closest('input,textarea'))&&!sessionStorage.getItem('smHelpOnce')){help.textContent='Want to make '+n+'’s message even more personal? Edit the words here.';help.hidden=false;sessionStorage.setItem('smHelpOnce','1')}},45000)
+}
 function title(){
+ reaction();
  nextBtn.textContent=i+1<inputs.length?'Next: the message for number '+(i+2):inputs.length===1&&active()?'Bring '+name()+'’s message to life · A$14.95':'Continue to checkout · A$'+(inputs.length*14.95).toFixed(2);
  showDemo();if(!demo.hidden)nextBtn.textContent='Make it about the real '+row.name;
  refreshTitle();
@@ -1626,7 +1656,7 @@ field.addEventListener('input',title);
  let a=clean(proud.value).replace(/^(?:i.m proud of you for |you are |you.re )/i,''),b=clean(love.value).replace(/^(?:you love |loves? )/i,''),c=clean(extra.value);const years=age.value.trim();
  if(several?n.length>30||!crowd.every(x=>/^[A-Za-zÀ-ɏ]/.test(x)):!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ’' -]{0,29}$/.test(n)||n.split(' ').length>3){metric('sm_name_error');info.textContent=several?'That’s a big crew for one box! Try nicknames, or something like “the Smith kids”, and add each name in the details below.':n?'Use a first name or nickname, up to 30 letters.':'Add their first name so Santa knows who he’s talking to.';input.focus();return}
  if(/https?:|www\.|@|[<>{}]|\d{5}/i.test(a+' '+b+' '+c)||wordCount(a+' '+b+' '+c)>85){metric('sm_detail_error');info.textContent='Please keep it to about 75 words, without contact details, long numbers or links.';return}
- if(several&&together!==n){metric('sm_group_offer');const total=inputs.length-1+crowd.length;info.textContent='We usually make one video per child, so each one gets Santa all to themselves. Happy to put everyone in one if you’d rather!';groupBtns[0].textContent='One video for '+n;groupBtns[1].textContent='Separate videos · A$'+(total*14.95).toFixed(2);groupBtns[1].hidden=total>6;group.hidden=false;info.scrollIntoView({block:'center'});return}
+ if(several&&together!==n){metric('sm_group_offer');const total=inputs.length-1+crowd.length;info.textContent='One shared video is A$14.95. Would you like everyone together or separate videos?';groupBtns[0].textContent='One video for '+n;groupBtns[1].textContent='Separate videos · A$'+(total*14.95).toFixed(2);groupBtns[1].hidden=total>6;group.hidden=false;info.scrollIntoView({block:'center'});return}
  if(years&&!/^\d{1,2}$/.test(years)){info.textContent='Add the age as a number, or leave it blank.';age.focus();return}
  if(a&&/^[A-Z][a-z]+ing\b/.test(a))a=a.charAt(0).toLowerCase()+a.slice(1);
 
@@ -1701,5 +1731,7 @@ field.addEventListener('input',title);
 })();
 </script>
 <script src="https://paymegpt.com/widget.js" data-widget="2686379" async></script>
-</body>
+<script>
+(function(){function update(){let t=Date.now(),eve=t>=Date.parse('2026-12-24T00:00:00+11:00')&&t<Date.parse('2026-12-25T00:00:00+11:00');document.querySelectorAll('.sm-eve').forEach(x=>x.hidden=!eve)}update();setInterval(update,30000);document.addEventListener('visibilitychange',update)})();
+</script></body>
 </html>
