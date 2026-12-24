@@ -1515,7 +1515,7 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  const hist=[],back=document.createElement('button');back.type='button';back.textContent='Back to the previous version';back.hidden=true;result.querySelector('.sd-actions').append(back);
  back.onclick=()=>{const p=hist.pop();if(!p||writing)return;metric('sm_draft_back');input.value=p.name;input.setAttribute('data-hero','0');row.name=p.name;row.entered=p.name;row.text=p.text;row.base=p.base&&p.base.slice();row.hints=p.hints&&p.hints.slice();row.ex=p.ex;row.exOk=p.exOk;row.dirty=false;applyHints(row.base);field.value=p.text;options.hidden=true;group.hidden=true;editing(false);show(true);info.textContent='';leftNote.textContent='';find('.sd-feedback').textContent='';update();title();tally();back.hidden=!hist.length};
  function showDemo(){
- const on=sample()&&!row.exOk;demo.hidden=!on;change.textContent=on?'Keep these details':'Change my details';if(!on){demoAsk.hidden=true;return}
+ const on=sample()&&!row.exOk;demo.hidden=!on;const imported=!!(row.text&&![proud,love,extra].some(x=>x.value.trim()));again.hidden=imported;change.textContent=on?'Keep these details':imported?'Start another version':'Change my details';if(!on){demoAsk.hidden=true;return}
  const bits=JSON.parse(row.ex).map(v=>v.split('A funny North Pole moment')[0].replace(/[.\s]+$/,'')).filter(Boolean);
  demo.firstChild.textContent='An example with made-up details: '+bits.join(', ').replace(/, ([^,]*)$/,' and $1')+'. Swap in a few real ones and it’s all about '+row.name+'.';
  swap.textContent='Make it about the real '+row.name
@@ -1568,21 +1568,21 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  undo.onclick=()=>{input.value=row.name;input.setAttribute('data-hero','0');row.dirty=false;applyHints(row.base);row.hints=readHints();checkName();tally();title()};
  discard.onclick=()=>{row.text='';row.dirty=false;field.value='';info.textContent='You can personalise after payment.';options.hidden=true;show(false);persist();title();make.textContent='Write my free script';byId('sdSkip').click()};
  pane.checkDraft=()=>{
- if((window.smBrokenLetter&&i===0&&!row.text.trim())||row.text&&(!row.text.trim()||row.text.length>2400||/[{}<>@\x60]|https?:|www\.|\d{5}/i.test(row.text))){
+ if((row.edited&&!row.text.trim()&&!result.hidden)||(window.smBrokenLetter&&i===0&&!row.text.trim())||row.text&&(!row.text.trim()||row.text.length>2400||/[{}<>@\x60]|https?:|www\.|\d{5}/i.test(row.text))){
  const note=result.hidden?info:find('.sd-feedback');note.textContent='Please check your message before payment. Use plain words without links, contact details or special symbols.';note.scrollIntoView({block:'center'});return false}
  
  if(writing){info.textContent='Your new message is nearly ready. Please wait a moment before paying.';info.scrollIntoView({block:'center'});return false} if(sample()&&!row.exOk&&!row.dirty&&active()){demoAsk.firstChild.textContent='Before you pay: this message still has made-up details. Swap in the real ones, or choose Keep these details.';demoAsk.hidden=false;demo.scrollIntoView({block:'center'});return false}if(!row.text||active()&&!row.dirty)return true;metric('sm_draft_mismatch');
  checkName();info.tabIndex=-1;info.focus({preventScroll:true});info.scrollIntoView({block:'center'});return false
  };
  function update(){
- row.name=name();row.entered=input.value;row.text=field.value;count();persist();
+ row.name=name();row.entered=input.value;row.text=field.value;row.edited=true;count();persist();
  find('.sd-feedback').textContent=!field.value.trim()?'The message is empty. Add some words or write it another way.':/[{}<>@\x60]|https?:|www\.|\d{5}/i.test(field.value)?'Please remove links, contact details and symbols so we can save this message with your order.':'';
  }
  field.addEventListener('input',update);
- find('.sd-next').onclick=()=>{if(sample()&&!row.exOk){useReal();return}metric('sm_draft_continue');const next=byId('vn'+(i+1));if(next){next.scrollIntoView({block:'center'});next.focus({preventScroll:true})}else byId('sdSkip').click()};if(i+1<inputs.length)find('.sd-next').textContent='Next: the message for number '+(i+2);
+ find('.sd-next').onclick=()=>{if(!field.value.trim()||/[{}<>@\x60]|https?:|www\.|\d{5}/i.test(field.value)){pane.checkDraft();return}if(sample()&&!row.exOk){useReal();return}metric('sm_draft_continue');const next=byId('vn'+(i+1));if(next){next.scrollIntoView({block:'center'});next.focus({preventScroll:true})}else byId('sdSkip').click()};if(i+1<inputs.length)find('.sd-next').textContent='Next: the message for number '+(i+2);
  let tape=null;
  words.onclick=()=>{const on=editbox.hidden;editing(on);if(on){field.style.height='auto';field.style.height=Math.max(260,field.scrollHeight+4)+'px';field.focus({preventScroll:true})}};
- again.onclick=()=>{metric('sm_draft_another');make.click()};
+ again.onclick=()=>{metric('sm_draft_another');if(![proud,love,extra].some(x=>x.value.trim())){change.click();info.textContent='Add the details you want in the new version. You can keep the original instead.';return}make.click()};
  if(!/^https:/.test(MAILER))find('.sd-later').remove();
  find('.sd-watch').onclick=e=>{
  metric('sm_draft_watch');document.querySelectorAll('audio,video').forEach(m=>{if(!m.muted)m.pause()});tape?.pause();
@@ -1612,7 +1612,7 @@ form.addEventListener('change',()=>queueMicrotask(refreshTitle));
  }catch(e){mailed--;mailnote.textContent='That didn’t send. Please try again in a moment.'}
  finally{send.disabled=false;send.textContent='Email it to me'}
  }}
- change.onclick=()=>{if(sample()){row.exOk?useReal():keepDemo();return}row.base=row.base||readHints();show(false);options.hidden=false;make.textContent='Update the message';info.textContent='';proud.focus()};
+ change.onclick=()=>{if(sample()){row.exOk?useReal():keepDemo();return}row.base=row.base||readHints();show(false);options.hidden=false;make.textContent='Update the message';info.textContent=again.hidden?'Add the details for a new version, or keep the message you already have.':'';proud.focus()};
 
 const meter=document.createElement('p');
 meter.className='sd-note';meter.id='sm-meter-'+i;
@@ -1634,9 +1634,9 @@ function reaction(){
  const who=speaker.value==='Mrs Claus'?'Mrs Claus':'Santa',n=name();
  const script=field.value,lower=script.toLowerCase();
  const cues=(row.base?[row.base[0],row.base[1]]:[]).filter(Boolean).join(' ').toLowerCase().split(/\W+/).filter(w=>w.length>=4&&!/^(this|that|have|they|with|from|very|their|when|your|about|just|what|been|into|really|loves|love|like|first|little)$/.test(w));
- const topics=[['kindy','kindy'],['preschool','preschool'],['cricket','cricket'],['penguin','penguins'],['training wheels','riding without training wheels'],['ice skating','ice skating'],['football','footy'],['dinosaurs','dinosaurs'],['swimming','swimming'],['soccer','soccer'],['ballet','ballet'],['bike','bike riding'],['maths','maths'],['new friends','making new friends'],['dancing','dancing'],['gymnastics','gymnastics'],['reading','reading']].filter(([key])=>new RegExp('\\b'+key+'s?\\b','i').test(script));
+ const topics=[['new kindy','the new kindy'],['kindy','kindy'],['preschool','preschool'],['cricket','cricket'],['without training wheels','riding without training wheels'],['penguin','penguins'],['ice skating','ice skating'],['football','footy'],['dinosaurs','dinosaurs'],['swimming','swimming'],['soccer','soccer'],['ballet','ballet'],['bike','the bike'],['maths','maths'],['new friends','making new friends'],['dancing','dancing'],['gymnastics','gymnastics']].filter(([key])=>new RegExp('\\b'+key+'s?\\b','i').test(script));
  const chunk=script.split(/(?<=[.!?])\s+/).filter(s=>s.length<=84&&s.length>14&&!/hello|merry christmas|@|https|[<>]/i.test(s)&&cues.some(w=>s.toLowerCase().includes(w))).sort((a,b)=>a.length-b.length)[0];
- feel.textContent=topics.length?'How do you think '+n+' will react when '+who+' mentions '+topics[0][1]+' in the video?':chunk?'How do you think '+n+' will react when '+who+' says this in the video? “'+chunk+'”':'How do you think '+n+' will react when '+who+' looks into the camera and says '+(people(n).length>1?'their names':'their name')+'?';
+ feel.textContent=topics.length?'How do you think '+n+' will react when '+who+' mentions '+topics[0][1]+(topics[0][0]==='new kindy'&&lower.includes('friends')?' and making friends':'')+' in the video?':chunk?'How do you think '+n+' will react when '+who+' says this in the video? “'+chunk+'”':'How do you think '+n+' will react when '+who+' looks into the camera and says '+(people(n).length>1?'their names':'their name')+'?';
  feel.hidden=false;
  later=setTimeout(()=>{if(pane.isConnected&&!document.hidden&&!result.hidden&&editbox.hidden&&!window.__smPaid&&!byId('email').value&&!byId('buyBtn').disabled&&!form.contains(document.activeElement?.closest('input,textarea'))&&!sessionStorage.getItem('smHelpOnce')){help.textContent='Want to make '+n+'’s message even more personal? Edit the words here.';help.hidden=false;sessionStorage.setItem('smHelpOnce','1')}},45000)
 }
